@@ -3,15 +3,16 @@
 
 // #region Imports
 
-import cohScrUrl from '../assets/images/come-hang-website.webp';         // What: Come-Hang Screenshot URL. Why: The Come Hang project card shows a screenshot of its app. How: Vite resolves this to the image's fingerprinted URL.
-import emlScrUrl from '../assets/images/ease-my-life-website.webp';      // What: Ease-My-Life Screenshot URL. Why: The Ease My Life project card shows a screenshot of its site. How: Vite resolves this to the image's fingerprinted URL.
-import hadScrUrl from '../assets/images/hair-designs-website.webp';      // What: Hair-Designs Screenshot URL. Why: The Hair Designs project card shows a screenshot of its site. How: Vite resolves this to the image's fingerprinted URL.
-import rerScrUrl from '../assets/images/reese-roofing-website.webp';     // What: Reese-Roofing Screenshot URL. Why: The Reese Roofing project card shows a screenshot of its site. How: Vite resolves this to the image's fingerprinted URL.
-import sasScrUrl from '../assets/images/seal-and-shield-website.webp';   // What: Seal-And-Shield Screenshot URL. Why: The Seal and Shield project card shows a screenshot of its site. How: Vite resolves this to the image's fingerprinted URL.
-import tbbScrUrl from '../assets/images/the-bernie-bears-website.webp';  // What: The-Bernie-Bears Screenshot URL. Why: The Bernie Bears project card shows a screenshot of its site. How: Vite resolves this to the image's fingerprinted URL.
-import tgcScrUrl from '../assets/images/tech-geek-cards-website.webp';   // What: Tech-Geek-Cards Screenshot URL. Why: The TechGeek.cards project card shows a screenshot of its site. How: Vite resolves this to the image's fingerprinted URL.
-import tgsScrUrl from '../assets/images/tech-geek-support-website.webp'; // What: Tech-Geek-Support Screenshot URL. Why: The TechGeek.support project card shows a screenshot of its site. How: Vite resolves this to the image's fingerprinted URL.
-import totScrUrl from '../assets/images/tonys-toppers-website.webp';     // What: Tonys-Toppers Screenshot URL. Why: The Tony's Toppers project card shows a screenshot of its site. How: Vite resolves this to the image's fingerprinted URL.
+import cohScrUrl from '../assets/images/come-hang-website.webp';          // What: Come-Hang Screenshot URL. Why: The Come Hang project card shows a screenshot of its app. How: Vite resolves this to the image's fingerprinted URL.
+import emlScrUrl from '../assets/images/ease-my-life-website.webp';       // What: Ease-My-Life Screenshot URL. Why: The Ease My Life project card shows a screenshot of its site. How: Vite resolves this to the image's fingerprinted URL.
+import hadScrUrl from '../assets/images/hair-designs-website.webp';       // What: Hair-Designs Screenshot URL. Why: The Hair Designs project card shows a screenshot of its site. How: Vite resolves this to the image's fingerprinted URL.
+import pdeScrUrl from '../assets/images/pomme-deterre-eats-website.webp'; // What: Pomme-Deterre-Eats Screenshot URL. Why: The Lake Pomme de Terre Eats project card shows a screenshot of its site. How: Vite resolves this to the image's fingerprinted URL.
+import rerScrUrl from '../assets/images/reese-roofing-website.webp';      // What: Reese-Roofing Screenshot URL. Why: The Reese Roofing project card shows a screenshot of its site. How: Vite resolves this to the image's fingerprinted URL.
+import sasScrUrl from '../assets/images/seal-and-shield-website.webp';    // What: Seal-And-Shield Screenshot URL. Why: The Seal and Shield project card shows a screenshot of its site. How: Vite resolves this to the image's fingerprinted URL.
+import tbbScrUrl from '../assets/images/the-bernie-bears-website.webp';   // What: The-Bernie-Bears Screenshot URL. Why: The Bernie Bears project card shows a screenshot of its site. How: Vite resolves this to the image's fingerprinted URL.
+import tgcScrUrl from '../assets/images/tech-geek-cards-website.webp';    // What: Tech-Geek-Cards Screenshot URL. Why: The TechGeek.cards project card shows a screenshot of its site. How: Vite resolves this to the image's fingerprinted URL.
+import tgsScrUrl from '../assets/images/tech-geek-support-website.webp';  // What: Tech-Geek-Support Screenshot URL. Why: The TechGeek.support project card shows a screenshot of its site. How: Vite resolves this to the image's fingerprinted URL.
+import totScrUrl from '../assets/images/tonys-toppers-website.webp';      // What: Tonys-Toppers Screenshot URL. Why: The Tony's Toppers project card shows a screenshot of its site. How: Vite resolves this to the image's fingerprinted URL.
 
 // #endregion Imports
 
@@ -259,6 +260,24 @@ const PRO_REC_ARR : ProRecTyp[] = [ // What: Project Record Array. Why: Every pa
 		yeaNum : 2026,
 
 		desStr : 'A progressive web app for getting a group together, with a group chat, an event planner with a bring list, photo sharing, and location sharing on the day of the event.'
+
+
+	},
+
+	{ // What: Lake Pomme de Terre Eats Project Record. Why: Lake Pomme de Terre Eats is one of the projects the site showcases. How: This holds its card's text, links, screenshot, and tags.
+
+
+		cliBoo : false,
+		feaBoo : true,
+		gitStr : 'https://github.com/z4nta0/pomme-deterre-eats',
+		ideStr : 'proj-10',
+		imaStr : pdeScrUrl,
+		livStr : 'https://pommedeterreeats.com/',
+		tagArr : [ 'React', 'TypeScript', 'Node.js', 'React Router', 'Vite' ],
+		titStr : 'Lake Pomme de Terre Eats',
+		yeaNum : 2026,
+
+		desStr : 'A guide to the places to eat around Lake Pomme de Terre in southwest Missouri, with a search, town and kind filters, and a page for each place styled like the business itself.'
 
 
 	}
