@@ -51,7 +51,8 @@ Decided 2026-10-12 by the user, in the step 7 content review.
   projects are added, and always end in a plus, since older projects that
   are no longer online still count. The client sites are Hair Designs, The
   Bernie Bears, Tony's Toppers, Seal and Shield, and Reese Roofing; Ease My
-  Life, TechGeek.support, and TechGeek.cards are z4nta0's own.
+  Life, TechGeek.support, TechGeek.cards, Come Hang, and Lake Pomme de Terre
+  Eats (added 2026-12-06) are z4nta0's own.
 - **Reese Roofing is a mockup**, not a real business (see its own
   CLAUDE.md), so its project description says so.
 - **Skills**: Home's ticker lists TypeScript, React, Node.js, Next.js, and
