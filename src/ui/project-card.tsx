@@ -137,7 +137,7 @@ function ProCarCom ( { imaSizStr, isaFeaBoo = false, proRecObj } : PccProTyp ) :
 								href={ proRecObj.livStr }
 								rel='noopener noreferrer'
 								target='_blank'
-							>{ /* What: Overlay Button Anchor Element. Why: A visitor can open the finished site. How: This links to the live site in a new tab, telling screen reader users so through a visually hidden note. */ }
+							>{ /* What: Overlay Button Anchor Element. Why: A visitor can open the finished site. How: This links to the live site in a new tab, its visually hidden note naming the project, since every card has a link reading "Live Site", and telling screen reader users it opens a new tab. */ }
 
 
 								<svg
@@ -166,7 +166,7 @@ function ProCarCom ( { imaSizStr, isaFeaBoo = false, proRecObj } : PccProTyp ) :
 
 								</svg>
 
-								Live Site<span className={ cssModObj.visHidSpa }> (opens in a new tab)</span>
+								Live Site<span className={ cssModObj.visHidSpa }> of { proRecObj.titStr } (opens in a new tab)</span>
 
 
 							</a>
@@ -184,7 +184,7 @@ function ProCarCom ( { imaSizStr, isaFeaBoo = false, proRecObj } : PccProTyp ) :
 								href={ proRecObj.gitStr }
 								rel='noopener noreferrer'
 								target='_blank'
-							>{ /* What: Overlay Button Anchor Ghost Element. Why: A visitor can read the project's source. How: This links to its repository in a new tab, telling screen reader users so through a visually hidden note, styled as the lighter ghost button. */ }
+							>{ /* What: Overlay Button Anchor Ghost Element. Why: A visitor can read the project's source. How: This links to its repository in a new tab, its visually hidden note naming the project, since every card has a link reading "GitHub", and telling screen reader users it opens a new tab, styled as the lighter ghost button. */ }
 
 
 								<svg
@@ -202,7 +202,7 @@ function ProCarCom ( { imaSizStr, isaFeaBoo = false, proRecObj } : PccProTyp ) :
 
 								</svg>
 
-								GitHub<span className={ cssModObj.visHidSpa }> (opens in a new tab)</span>
+								GitHub<span className={ cssModObj.visHidSpa }> source for { proRecObj.titStr } (opens in a new tab)</span>
 
 
 							</a>
