@@ -731,13 +731,31 @@ Lighthouse from a scratch folder against the build served with its
   PageSpeed's "identical links have the same purpose" check found every
   card's links sharing one name. The live page carries no script from
   Netlify or Cloudflare (checked with a browser's user agent).
+- **Work and About** (2026-12-25, from their phone reports, the only pages
+  with findings after the first round): each page's largest paint is an
+  image, the first project screenshot on Work and the portrait on About.
+  Each raw page now preloads it at high priority (`imaTagFun` and
+  `PRE_IMA_OBJ` in `vite.config.ts`), offering the same copies and sizes as
+  the page's image, which `pages/work/project-sizes.ts` and
+  `pages/about/portrait-sources.ts` hold for both, and
+  `tests/seo/preloads.spec.ts` checks each preload is fetched once. Work's
+  first three cards load at once (the first row on a phone, a tablet, and a
+  laptop, measured in all three engines), the first at high priority, and the
+  rest lazily. The portrait ships 336, 496, and 727px wide, each a little past the width
+  it serves: the test phone needs about 320.4 device pixels and skipped a
+  320px copy for the next one up, and a dense desktop needs about 485.04. The test phone's
+  portrait went from 91 KB to 23 KB.
 - **Left as is**: the stylesheet still blocks the first paint, since the
   security policy rules out inlining it; React and the router make up most of
   the roughly 41 KB Lighthouse still lists as unused; HSTS leaves out
   `preload` on purpose (see `public/_headers`); and Cross-Origin-Opener-Policy
   and Trusted Types are informational suggestions the site has no need for,
   since it opens no cross-origin windows it talks to and writes no HTML from
-  strings.
+  strings. Work's filter row also lists as a non-composited animation, an
+  unscored note: its edge fades ease a registered mask offset, which the
+  compositor can't run. Two opacity overlays could reproduce it, but they'd
+  need a wrapper around the scrolling row, and the fade repaints only that
+  thin strip for about 209ms when the row reaches an end.
 
 ## Test suites
 Added 2026-10-12, adapted from the-bernie-bears'. Playwright suites live in

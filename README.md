@@ -78,8 +78,8 @@ src/
 ├── assets/            The project screenshots, each in five widths
 ├── pages/
 │   ├── home/          Home page and its .module.css
-│   ├── work/          Work page, its .module.css, and edge-fade.ts (the filter row's scroll fades)
-│   ├── about/         About page, its .module.css, and the portrait
+│   ├── work/          Work page, its .module.css, edge-fade.ts (the filter row's scroll fades), and project-sizes.ts (how wide its cards show their screenshots)
+│   ├── about/         About page, its .module.css, the portrait's three copies, and portrait-sources.ts (their widths and sizes)
 │   ├── contact/       Contact page and its .module.css
 │   └── not-found/     The 404 page every unknown path shows, with its .module.css
 ├── ui/                What more than one page uses: the background pattern, the section header, the tag, the project card and the project list (projects.ts), plus page-links.ts, the pages the bar and footer link to
@@ -124,7 +124,7 @@ The contact form posts to Netlify Forms: a hidden copy of the form in `index.htm
 
 ## Page speed
 
-Every page but Home loads its code as a file of its own, and the build writes a copy of `index.html` for Work, About, and Contact that asks for that page's files early, with a rewrite rule for each ahead of the catch-all. The page preloads its fonts, browsers keep everything in `/assets/` for a year, since each file's name changes with its contents, and each project screenshot ships in five widths, so a phone downloads a small copy. Scripts ship with source maps, since the code is public.
+Every page but Home loads its code as a file of its own, and the build writes a copy of `index.html` for Work, About, and Contact that asks for that page's files early, with a rewrite rule for each ahead of the catch-all. The page preloads its fonts, browsers keep everything in `/assets/` for a year, since each file's name changes with its contents, each project screenshot ships in five widths and About's portrait in three, so a phone downloads a small copy, and Work's and About's own copies of the page preload the image their first screen shows. Scripts ship with source maps, since the code is public.
 
 ## Support
 
