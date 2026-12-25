@@ -3,7 +3,7 @@
 
 // #region Imports
 
-import type { Page } from '@playwright/test'; // What: Page. Why: Opening a state drives a Playwright page. How: This types opeStaFun's page parameter.
+import type { Page } from '@playwright/test'; // What: Page. Why: Opening a page or a state drives a Playwright page. How: This types the openers' page parameters.
 
 // #endregion Imports
 
@@ -13,7 +13,8 @@ import type { Page } from '@playwright/test'; // What: Page. Why: Opening a stat
  * states.ts = States
  *
  * @summary
- * The page states the page suites visit, and the helper that opens one. A
+ * The page states the page suites visit, the helper that opens one, and the
+ * helper that opens a page and waits for it to render. A
  * state is a page at a width, sometimes with something opened on it: every
  * route and the 404 page at phone and desktop widths, and the mobile menu open
  * on a phone. opeStaFun sizes the viewport, loads the page, waits for the
@@ -126,6 +127,45 @@ const STA_REC_ARR : StaRecTyp[] = [ // What: State Record Array. Why: The page s
 
 
 // #region Helpers
+
+// #region opePagFun
+
+/**
+ * opePagFun = Open Page Function
+ *
+ * @summary
+ * Loads a path and waits until the main landmark holds its page. Every page
+ * but Home renders once its own code has loaded, which can be after the
+ * browser's load event, so a test that scrolled or measured right after the
+ * load could find no page there yet.
+ *
+ * @author z4nta0 <https://github.com/z4nta0>
+ *
+ * @param curPagObj - Current Page Object: The Playwright page to load it in.
+ * @param rouPatStr - Route Path String: The path to load.
+ *
+ * @returns A promise that settles once the page has rendered, with no value.
+ *
+ * @example
+ * ```ts
+ * opePagFun(page, '/work') // => Promise<void>
+ * ```
+ *
+*/
+
+async function opePagFun ( curPagObj : Page, rouPatStr : string ) : Promise< void > {
+
+
+	await curPagObj.goto( rouPatStr ); // What: Page Load Call. Why: The page starts from a fresh load of its address. How: This opens the path on the suite's server.
+
+	await curPagObj.locator( '#main > *' ).first().waitFor(); // What: Page Render Wait. Why: The page's code can arrive after the load event. How: This waits until the main landmark holds the page.
+
+
+}
+
+// #endregion opePagFun
+
+
 
 // #region revPagFun
 
@@ -267,12 +307,12 @@ async function waiSetFun ( curPagObj : Page ) : Promise< void > {
  *
  * @summary
  * Opens one state on a page and waits until it's settled: sizes the
- * viewport, loads the path, waits for the web fonts, scrolls through the
- * page so every lazily loaded image starts loading ({@link revPagFun}),
- * waits for every image to decode, runs the state's action if it has one,
- * then waits until the page stays still ({@link waiSetFun}), so a check never
- * measures a heading halfway through its entrance fade or a menu halfway
- * open.
+ * viewport, loads the path and waits for its page ({@link opePagFun}), waits
+ * for the web fonts, scrolls through the page so every lazily loaded image
+ * starts loading ({@link revPagFun}), waits for every image to decode, runs
+ * the state's action if it has one, then waits until the page stays still
+ * ({@link waiSetFun}), so a check never measures a heading halfway through
+ * its entrance fade or a menu halfway open.
  *
  * @author z4nta0 <https://github.com/z4nta0>
  *
@@ -294,7 +334,7 @@ async function opeStaFun ( curPagObj : Page, staRecObj : StaRecTyp ) : Promise< 
 
 	await curPagObj.setViewportSize( { height : staRecObj.heiNum, width : staRecObj.widNum } ); // What: Viewport Size Call. Why: The state's layout depends on its width. How: This sizes the page before it loads, so breakpoints apply from the first paint.
 
-	await curPagObj.goto( staRecObj.patStr ); // What: Page Load Call. Why: Each state starts from a fresh load of its route. How: This opens the path on the suite's server.
+	await opePagFun( curPagObj, staRecObj.patStr ); // What: Page Open Call. Why: Each state starts from a fresh load of its route. How: This opens the path on the suite's server and waits for its page to render.
 
 	await curPagObj.evaluate( () => document.fonts.ready ); // What: Fonts Ready Wait. Why: Text measured before its web font loads would have the wrong size and wrapping. How: This waits until the fonts the page uses have loaded.
 
@@ -321,7 +361,7 @@ async function opeStaFun ( curPagObj : Page, staRecObj : StaRecTyp ) : Promise< 
 
 // #region Exports
 
-export { opeStaFun, STA_REC_ARR, type StaRecTyp }; // What: Named Exports. Why: The page suites share these states, their shape, and their opener. How: This exports the state list, its row type, and the helper that opens one.
+export { opePagFun, opeStaFun, STA_REC_ARR, type StaRecTyp }; // What: Named Exports. Why: The page suites share these states, their shape, and their openers. How: This exports the state list, its row type, and the helpers that open a page and a state.
 
 // #endregion Exports
 

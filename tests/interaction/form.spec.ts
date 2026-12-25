@@ -3,8 +3,9 @@
 
 // #region Imports
 
-import { expect } from '@playwright/test'; // What: Expect. Why: Each check passes only when the form behaves as it should. How: This asserts on what the page shows and what was sent.
-import { test   } from '@playwright/test'; // What: Test. Why: Each way of using the form is its own test. How: This declares them.
+import { expect    } from '@playwright/test';     // What: Expect. Why: Each check passes only when the form behaves as it should. How: This asserts on what the page shows and what was sent.
+import { opePagFun } from '../support/states.ts'; // What: Open Page Function. Why: A page renders once its own code has loaded, which can be after the load event. How: This opens a page and waits until it has rendered.
+import { test      } from '@playwright/test';     // What: Test. Why: Each way of using the form is its own test. How: This declares them.
 
 
 import type { Page } from '@playwright/test'; // What: Page. Why: The helper drives a Playwright page. How: This types its page parameter.
@@ -82,7 +83,7 @@ async function forOpeFun ( curPagObj : Page ) : Promise< string[] > {
 	} );
 
 
-	await curPagObj.goto( '/contact' ); // What: Contact Page Navigation. Why: The form lives on the Contact page. How: This loads it.
+	await opePagFun( curPagObj, '/contact' ); // What: Contact Page Navigation. Why: The form lives on the Contact page. How: This loads it.
 
 
 

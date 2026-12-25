@@ -3,8 +3,9 @@
 
 // #region Imports
 
-import { expect } from '@playwright/test'; // What: Expect. Why: The check passes only when the link behaves as it should. How: This asserts on what the link holds and where it leads.
-import { test   } from '@playwright/test'; // What: Test. Why: The Ko-fi link's behavior is its own test. How: This declares it.
+import { expect    } from '@playwright/test';     // What: Expect. Why: The check passes only when the link behaves as it should. How: This asserts on what the link holds and where it leads.
+import { opePagFun } from '../support/states.ts'; // What: Open Page Function. Why: A page renders once its own code has loaded, which can be after the load event. How: This opens a page and waits until it has rendered.
+import { test      } from '@playwright/test';     // What: Test. Why: The Ko-fi link's behavior is its own test. How: This declares it.
 
 // #endregion Imports
 
@@ -45,7 +46,7 @@ test( 'the Ko-fi button opens the tip page in a new tab', async ( { page : curPa
 
 	await curPagObj.context().route( TIP_URL_STR, ( rouCurObj ) => rouCurObj.fulfill( { body : 'Ko-fi', contentType : 'text/plain' } ) ); // What: Tip Page Route. Why: The new tab shouldn't reach the real Ko-fi. How: This answers its address with a stand-in page for every tab in the context.
 
-	await curPagObj.goto( '/about' ); // What: About Page Load Call. Why: The button sits on the About page. How: This opens it.
+	await opePagFun( curPagObj, '/about' ); // What: About Page Load Call. Why: The button sits on the About page. How: This opens it.
 
 
 	const kofLinObj = curPagObj.getByRole( 'link', { name : 'Buy Me a Coffee (opens Ko-fi in a new tab)' } ); // What: Ko-fi Link Object. Why: The test reads and clicks the one button. How: This finds it by the name a screen reader announces.

@@ -3,8 +3,9 @@
 
 // #region Imports
 
-import { expect } from '@playwright/test'; // What: Expect. Why: Each check passes only when the page lands where it should. How: This asserts on what each check reads.
-import { test   } from '@playwright/test'; // What: Test. Why: Each navigation case is its own test. How: This declares them.
+import { expect    } from '@playwright/test';     // What: Expect. Why: Each check passes only when the page lands where it should. How: This asserts on what each check reads.
+import { opePagFun } from '../support/states.ts'; // What: Open Page Function. Why: A page renders once its own code has loaded, which can be after the load event. How: This opens a page and waits until it has rendered.
+import { test      } from '@playwright/test';     // What: Test. Why: Each navigation case is its own test. How: This declares them.
 
 
 import type { Page } from '@playwright/test'; // What: Page. Why: The helpers drive a Playwright page. How: This types their page parameters.
@@ -247,7 +248,7 @@ for ( const [ froIndNum, froLinObj ] of PAG_LIN_ARR.entries() ) { // What: Start
 
 		await curPagObj.setViewportSize( { height : 900, width : 1440 } ); // What: Desktop Viewport Call. Why: The footer shows every page link side by side at desktop width. How: This sizes the page before it loads.
 
-		await curPagObj.goto( froLinObj.patStr ); // What: Start Page Navigation. Why: The check starts on its page. How: This loads it.
+		await opePagFun( curPagObj, froLinObj.patStr ); // What: Start Page Navigation. Why: The check starts on its page. How: This loads it.
 
 
 		const botTopNum = await botScrFun( curPagObj ); // What: Bottom Top Number. Why: The click happens where the footer is. How: This scrolls to the end of the page and reads how far down it sits.
@@ -273,7 +274,7 @@ test( "the current page's own bar link scrolls back to the top", async ( { page 
 
 	await curPagObj.setViewportSize( { height : 900, width : 1440 } ); // What: Desktop Viewport Call. Why: The bar shows its links at desktop width. How: This sizes the page before it loads.
 
-	await curPagObj.goto( '/about' ); // What: About Page Navigation. Why: About is long enough to scroll well down. How: This loads it.
+	await opePagFun( curPagObj, '/about' ); // What: About Page Navigation. Why: About is long enough to scroll well down. How: This loads it.
 
 
 	const botTopNum = await botScrFun( curPagObj ); // What: Bottom Top Number. Why: The click should come from far down the page. How: This scrolls to the end of the page and reads how far down it sits.
@@ -552,7 +553,7 @@ for ( const [ butNamStr, butPatStr ] of [ [ 'Go Home', '/' ], [ 'Get In Touch', 
 	test( `the 404 page's "${ butNamStr }" link opens ${ butPatStr } without reloading the site`, async ( { page : curPagObj } ) => { // What: Not Found Link Test. Why: A visitor who lands on a missing address should be able to move on, and a plain link would reload the whole site. How: This marks the document on an unknown path, clicks the button, and checks the address and that the mark survived.
 
 
-		await curPagObj.goto( '/missing' ); // What: Unknown Path Navigation. Why: The buttons live on the 404 page. How: This loads an address the site doesn't have.
+		await opePagFun( curPagObj, '/missing' ); // What: Unknown Path Navigation. Why: The buttons live on the 404 page. How: This loads an address the site doesn't have.
 
 		await curPagObj.evaluate( () => document.documentElement.setAttribute( 'data-test-reload-marker', '' ) ); // What: Reload Marker Call. Why: A reload would build a fresh document without the mark. How: This sets a presence-only attribute on the root element.
 
@@ -573,7 +574,7 @@ for ( const [ butNamStr, butPatStr ] of [ [ 'Go Home', '/' ], [ 'Get In Touch', 
 test( 'a nested unknown path shows the 404 page', async ( { page : curPagObj } ) => { // What: Nested Unknown Path Test. Why: A mistyped address under a real page, such as one below Work, should land on the 404 page rather than a blank screen. How: This loads a path under Work and checks the 404 page's heading and its noindex tag.
 
 
-	await curPagObj.goto( '/work/nope' ); // What: Nested Path Navigation. Why: This is the address under test. How: This loads a path below the Work page that the site doesn't have.
+	await opePagFun( curPagObj, '/work/nope' ); // What: Nested Path Navigation. Why: This is the address under test. How: This loads a path below the Work page that the site doesn't have.
 
 	await expect( curPagObj.getByRole( 'heading', { level : 1 } ) ).toHaveText( 'Page Not Found' );     // What: Not Found Heading Assertion. Why: The visitor should see the 404 page. How: This checks the page's h1 is the 404 page's.
 	await expect( curPagObj.locator( 'meta[name="robots"]' ) ).toHaveAttribute( 'content', 'noindex' ); // What: Noindex Assertion. Why: Netlify answers every unknown path with a 200, so the page itself has to keep the address out of search. How: This checks the robots tag says noindex.
@@ -596,7 +597,7 @@ for ( const { labStr : pagLabStr, patStr : rouPatStr } of [ ...PAG_LIN_ARR, { la
 
 		await curPagObj.setViewportSize( { height : 900, width : 1440 } ); // What: Desktop Viewport Call. Why: The bar shows all its links at desktop width, the most a keyboard user would Tab past. How: This sizes the page before it loads.
 
-		await curPagObj.goto( rouPatStr ); // What: Page Navigation. Why: The skip link is checked on each page. How: This loads the page.
+		await opePagFun( curPagObj, rouPatStr ); // What: Page Navigation. Why: The skip link is checked on each page. How: This loads the page.
 
 		await expect( curPagObj.getByRole( 'heading', { level : 1 } ) ).toBeVisible(); // What: Heading Assertion. Why: The first Tab should land once the page has rendered. How: This waits for the page's heading.
 
