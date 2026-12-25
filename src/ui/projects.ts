@@ -1,23 +1,6 @@
 
 
 
-// #region Imports
-
-import cohScrUrl from '../assets/images/come-hang-website.webp';          // What: Come-Hang Screenshot URL. Why: The Come Hang project card shows a screenshot of its app. How: Vite resolves this to the image's fingerprinted URL.
-import emlScrUrl from '../assets/images/ease-my-life-website.webp';       // What: Ease-My-Life Screenshot URL. Why: The Ease My Life project card shows a screenshot of its site. How: Vite resolves this to the image's fingerprinted URL.
-import hadScrUrl from '../assets/images/hair-designs-website.webp';       // What: Hair-Designs Screenshot URL. Why: The Hair Designs project card shows a screenshot of its site. How: Vite resolves this to the image's fingerprinted URL.
-import pdeScrUrl from '../assets/images/pomme-deterre-eats-website.webp'; // What: Pomme-Deterre-Eats Screenshot URL. Why: The Lake Pomme de Terre Eats project card shows a screenshot of its site. How: Vite resolves this to the image's fingerprinted URL.
-import rerScrUrl from '../assets/images/reese-roofing-website.webp';      // What: Reese-Roofing Screenshot URL. Why: The Reese Roofing project card shows a screenshot of its site. How: Vite resolves this to the image's fingerprinted URL.
-import sasScrUrl from '../assets/images/seal-and-shield-website.webp';    // What: Seal-And-Shield Screenshot URL. Why: The Seal and Shield project card shows a screenshot of its site. How: Vite resolves this to the image's fingerprinted URL.
-import tbbScrUrl from '../assets/images/the-bernie-bears-website.webp';   // What: The-Bernie-Bears Screenshot URL. Why: The Bernie Bears project card shows a screenshot of its site. How: Vite resolves this to the image's fingerprinted URL.
-import tgcScrUrl from '../assets/images/tech-geek-cards-website.webp';    // What: Tech-Geek-Cards Screenshot URL. Why: The TechGeek.cards project card shows a screenshot of its site. How: Vite resolves this to the image's fingerprinted URL.
-import tgsScrUrl from '../assets/images/tech-geek-support-website.webp';  // What: Tech-Geek-Support Screenshot URL. Why: The TechGeek.support project card shows a screenshot of its site. How: Vite resolves this to the image's fingerprinted URL.
-import totScrUrl from '../assets/images/tonys-toppers-website.webp';      // What: Tonys-Toppers Screenshot URL. Why: The Tony's Toppers project card shows a screenshot of its site. How: Vite resolves this to the image's fingerprinted URL.
-
-// #endregion Imports
-
-
-
 /**
  * projects.ts = Projects
  *
@@ -26,8 +9,9 @@ import totScrUrl from '../assets/images/tonys-toppers-website.webp';      // Wha
  * follows, which holds fields such as a project's name, links, and
  * screenshot. Two counts are taken from the list, the projects shipped (plus
  * this site, which the list leaves out) and the clients served, so both grow
- * as projects are added. Each record's
- * screenshot comes from src/assets/images, rendered there by npm run images.
+ * as projects are added. Each record names its screenshot, whose copies
+ * npm run images renders into src/assets/images. The list holds no imports,
+ * so the build's config can read it too.
  *
  * Sections:
  *  - Types
@@ -50,7 +34,7 @@ type ProRecTyp = { // What: Project Record Type. Why: Every project record share
 	feaBoo? : boolean,  // What: Featured Boolean. Why: Home shows only featured projects. How: This marks a project as one of them.
 	gitStr? : string,   // What: GitHub String. Why: A visitor can read the project's source. How: This is its repository's URL.
 	ideStr  : string,   // What: Identifier String. Why: React needs a stable key for each card. How: This is a unique ID per project.
-	imaStr  : string,   // What: Image String. Why: The card shows a screenshot of the site. How: This is the screenshot's resolved URL.
+	imaStr  : string,   // What: Image String. Why: The card shows a screenshot of the site. How: This is the screenshot's name, its files' names without their -website ending.
 	livStr? : string,   // What: Live String. Why: A visitor can open the finished site. How: This is the live site's URL.
 	tagArr  : string[], // What: Tag Array. Why: The card lists the project's technologies, and the Work page filters by them. How: This holds each technology's name.
 	titStr  : string,   // What: Title String. Why: The card names the project. How: This is its name.
@@ -85,7 +69,7 @@ type ProRecTyp = { // What: Project Record Type. Why: Every project record share
  *
  * - `ideStr` (String): Identifier String, the card's unique React key.
  *
- * - `imaStr` (String): Image String, the screenshot's resolved URL.
+ * - `imaStr` (String): Image String, the screenshot's name.
  *
  * - `livStr` (String): Live String, the live site's URL.
  *
@@ -109,7 +93,7 @@ const PRO_REC_ARR : ProRecTyp[] = [ // What: Project Record Array. Why: Every pa
 		feaBoo : true,
 		gitStr : 'https://github.com/z4nta0/ease-my-life',
 		ideStr : 'proj-01',
-		imaStr : emlScrUrl,
+		imaStr : 'ease-my-life',
 		livStr : 'https://easemylife.app/',
 		tagArr : [ 'React', 'TypeScript', 'Node.js', 'React Router', 'Vite' ],
 		titStr : 'Ease My Life',
@@ -127,7 +111,7 @@ const PRO_REC_ARR : ProRecTyp[] = [ // What: Project Record Array. Why: Every pa
 		feaBoo : true,
 		gitStr : 'https://github.com/z4nta0/hair-designs',
 		ideStr : 'proj-02',
-		imaStr : hadScrUrl,
+		imaStr : 'hair-designs',
 		livStr : 'https://hairdesigns.hair/',
 		tagArr : [ 'React', 'TypeScript', 'Node.js', 'React Router', 'Vite' ],
 		titStr : 'Hair Designs',
@@ -145,7 +129,7 @@ const PRO_REC_ARR : ProRecTyp[] = [ // What: Project Record Array. Why: Every pa
 		feaBoo : true,
 		gitStr : 'https://github.com/z4nta0/the-bernie-bears',
 		ideStr : 'proj-03',
-		imaStr : tbbScrUrl,
+		imaStr : 'the-bernie-bears',
 		livStr : 'https://theberniebears.dog/',
 		tagArr : [ 'React', 'TypeScript', 'Node.js', 'React Router', 'Vite' ],
 		titStr : 'The Bernie Bears',
@@ -163,7 +147,7 @@ const PRO_REC_ARR : ProRecTyp[] = [ // What: Project Record Array. Why: Every pa
 		feaBoo : true,
 		gitStr : 'https://github.com/z4nta0/tonys-toppers',
 		ideStr : 'proj-04',
-		imaStr : totScrUrl,
+		imaStr : 'tonys-toppers',
 		livStr : 'https://tonystoppers.com/',
 		tagArr : [ 'React', 'TypeScript', 'Node.js', 'React Router', 'Vite' ],
 		titStr : "Tony's Toppers",
@@ -181,7 +165,7 @@ const PRO_REC_ARR : ProRecTyp[] = [ // What: Project Record Array. Why: Every pa
 		feaBoo : true,
 		gitStr : 'https://github.com/z4nta0/seal-and-shield',
 		ideStr : 'proj-05',
-		imaStr : sasScrUrl,
+		imaStr : 'seal-and-shield',
 		livStr : 'https://sealandshieldroof.com/',
 		tagArr : [ 'React', 'TypeScript', 'Node.js', 'React Router', 'Vite' ],
 		titStr : 'Seal and Shield',
@@ -199,7 +183,7 @@ const PRO_REC_ARR : ProRecTyp[] = [ // What: Project Record Array. Why: Every pa
 		feaBoo : true,
 		gitStr : 'https://github.com/z4nta0/reese-roofing',
 		ideStr : 'proj-06',
-		imaStr : rerScrUrl,
+		imaStr : 'reese-roofing',
 		livStr : 'https://reese-roofing.netlify.app/',
 		tagArr : [ 'React', 'TypeScript', 'Node.js', 'React Router', 'Vite' ],
 		titStr : 'Reese Roofing',
@@ -217,7 +201,7 @@ const PRO_REC_ARR : ProRecTyp[] = [ // What: Project Record Array. Why: Every pa
 		feaBoo : true,
 		gitStr : 'https://github.com/z4nta0/tech-geek-support',
 		ideStr : 'proj-07',
-		imaStr : tgsScrUrl,
+		imaStr : 'tech-geek-support',
 		livStr : 'https://techgeek.support/',
 		tagArr : [ 'React', 'TypeScript', 'Node.js', 'React Router', 'Vite' ],
 		titStr : 'TechGeek.support',
@@ -235,7 +219,7 @@ const PRO_REC_ARR : ProRecTyp[] = [ // What: Project Record Array. Why: Every pa
 		feaBoo : true,
 		gitStr : 'https://github.com/z4nta0/tech-geek-cards',
 		ideStr : 'proj-08',
-		imaStr : tgcScrUrl,
+		imaStr : 'tech-geek-cards',
 		livStr : 'https://techgeek.cards/',
 		tagArr : [ 'React', 'TypeScript', 'GSAP', 'React Router', 'Vite' ],
 		titStr : 'TechGeek.cards',
@@ -253,7 +237,7 @@ const PRO_REC_ARR : ProRecTyp[] = [ // What: Project Record Array. Why: Every pa
 		feaBoo : true,
 		gitStr : 'https://github.com/z4nta0/come-hang',
 		ideStr : 'proj-09',
-		imaStr : cohScrUrl,
+		imaStr : 'come-hang',
 		livStr : 'https://comehang.app/',
 		tagArr : [ 'React', 'TypeScript', 'Firebase', 'React Router', 'Vite' ],
 		titStr : 'Come Hang',
@@ -271,7 +255,7 @@ const PRO_REC_ARR : ProRecTyp[] = [ // What: Project Record Array. Why: Every pa
 		feaBoo : true,
 		gitStr : 'https://github.com/z4nta0/pomme-deterre-eats',
 		ideStr : 'proj-10',
-		imaStr : pdeScrUrl,
+		imaStr : 'pomme-deterre-eats',
 		livStr : 'https://pommedeterreeats.com/',
 		tagArr : [ 'React', 'TypeScript', 'Node.js', 'React Router', 'Vite' ],
 		titStr : 'Lake Pomme de Terre Eats',

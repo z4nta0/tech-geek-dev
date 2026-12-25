@@ -3,8 +3,10 @@
 
 // #region Imports
 
-import { expect } from '@playwright/test'; // What: Expect. Why: Each check passes only when the page says what it should. How: This asserts on what each check reads, such as the page's head.
-import { test   } from '@playwright/test'; // What: Test. Why: Each page and each file is its own test. How: This declares them.
+import { expect      } from '@playwright/test';         // What: Expect. Why: Each check passes only when the page says what it should. How: This asserts on what each check reads, such as the page's head.
+import { opePagFun   } from '../support/states.ts';     // What: Open Page Function. Why: A page renders once its own code has loaded, which can be after the load event. How: This opens a page and waits until it has rendered.
+import { PRO_REC_ARR } from '../../src/ui/projects.ts'; // What: Project Record Array. Why: llms.txt lists every project. How: The summary test compares its project links with the records.
+import { test        } from '@playwright/test';         // What: Test. Why: Each page and each file is its own test. How: This declares them.
 
 
 import type { Page } from '@playwright/test'; // What: Page. Why: The head helper reads a Playwright page. How: This types its page parameter.
@@ -35,7 +37,9 @@ import type { Page } from '@playwright/test'; // What: Page. Why: The head helpe
  * card they point at is a 1,200x630 PNG under 300 KB; and every icon the head
  * links to is served, the PNGs at the size their links promise. robots.txt
  * lets every crawler in and names the sitemap, which lists the four indexed
- * pages. Adapted from the-bernie-bears.
+ * pages. llms.txt sums up the site and links the indexed pages and every
+ * project, and the built rules answer every address in /.well-known/ with a
+ * 404 ahead of the catch-all. Adapted from the-bernie-bears.
  *
  * Sections:
  *  - Constants
@@ -264,7 +268,7 @@ for ( const heaRowObj of PAG_HEA_ARR ) { // What: Page Head Loop. Why: Every pag
 	test( `${ heaRowObj.patStr } has the right head`, async ( { page : curPagObj } ) => { // What: Page Head Test. Why: Each page should say what it is and whether it belongs in search results. How: This loads the page and checks its head.
 
 
-		await curPagObj.goto( heaRowObj.patStr ); // What: Page Open Call. Why: The check starts on its page. How: This loads it.
+		await opePagFun( curPagObj, heaRowObj.patStr ); // What: Page Open Call. Why: The check starts on its page. How: This loads it.
 
 		await heaCheFun( curPagObj, heaRowObj ); // What: Head Check Call. Why: The page's head is checked against its row. How: This runs every head check.
 
@@ -345,7 +349,7 @@ test( 'the structured data describes z4nta0 and matches the pages', async ( { pa
 	expect( webNodObj.author?.[ '@id' ] ).toBe( perNodObj[ '@id' ] );                                                                             // What: Author Link Assertion. Why: Search engines join the nodes by their IDs. How: This checks the site names z4nta0 as its author.
 	expect( [ ...( perNodObj.sameAs ?? [] ) ].sort() ).toEqual( [ ...socHreArr ].sort() );                                                        // What: Profiles Assertion. Why: Every profile in the data has to be one the site links to. How: This compares the data's profiles with the footer's outside links.
 
-	await curPagObj.goto( '/contact' ); // What: Contact Open Call. Why: The data's email has to be the one the Contact page offers. How: This loads it.
+	await opePagFun( curPagObj, '/contact' ); // What: Contact Open Call. Why: The data's email has to be the one the Contact page offers. How: This loads it.
 
 	await expect( curPagObj.locator( `a[href="mailto:${ perNodObj.email }"]` ).first() ).toBeAttached(); // What: Email Shown Assertion. Why: The email in the data has to be one the site offers. How: This checks the Contact page links to it.
 
@@ -391,6 +395,34 @@ test( 'the sitemap lists the four indexed pages', async ( { request : reqConObj 
 
 
 	expect( [ ...sitXmlStr.matchAll( /<loc>([^<]+)<\/loc>/g ) ].map( ( locMatArr ) => locMatArr[ 1 ] ) ).toEqual( PAG_HEA_ARR.filter( ( heaRowObj ) => heaRowObj.canStr !== null ).map( ( heaRowObj ) => heaRowObj.canStr ) ); // What: Indexed Pages Assertion. Why: Listing a noindex page would contradict it, and missing an indexed page slows its discovery. How: This checks the sitemap's addresses equal the indexed pages' canonical addresses, in order.
+
+
+} );
+
+
+
+test( 'llms.txt sums up the site and links every indexed page and project', async ( { request : reqConObj } ) => { // What: AI Summary Test. Why: AI assistants can read llms.txt to learn what the site holds, and a page or project it leaves out may go unread. How: This fetches the built file and checks its opening lines, then that it links every indexed page by its canonical address and every project by its live site.
+
+
+	const llmTexStr = await ( await reqConObj.get( `${ PRE_URL_STR }/llms.txt` ) ).text(); // What: Large-Language-Model Text String. Why: The file is written by the build, so it's read from what ships. How: This fetches it from the preview server.
+
+
+	expect( llmTexStr ).toMatch( /^# TechGeek\.dev\n\n> \S/ );                                                                                                                                                                                                                 // What: Opening Lines Assertion. Why: The format opens with one top heading naming the site, then a summary in a quote. How: This checks the file starts with both.
+	expect( [ ...llmTexStr.matchAll( /\]\(([^)]+)\)/g ) ].map( ( linMatArr ) => linMatArr[ 1 ] ) ).toEqual( [ ...PAG_HEA_ARR.flatMap( ( heaRowObj ) => heaRowObj.canStr ?? [] ), ...PRO_REC_ARR.map( ( proRecObj ) => proRecObj.livStr ?? proRecObj.gitStr ) ] ); // What: Linked Pages Assertion. Why: Every indexed page and project should be listed, and nothing else. How: This checks the file's links equal the indexed pages' canonical addresses, then each project's live site, or its source where it has none, in order.
+
+
+} );
+
+
+
+test( 'every address in /.well-known/ answers 404 ahead of the catch-all', async ( { request : reqConObj } ) => { // What: Well-Known Rule Test. Why: AI tools look for manifests there, and the catch-all would answer with the app's page, which they read as a broken manifest. How: This fetches the built rules and checks the folder's 404 rule comes before the catch-all.
+
+
+	const rulLisArr = ( await ( await reqConObj.get( `${ PRE_URL_STR }/_redirects` ) ).text() ).split( '\n' ).map( ( linCurStr ) => linCurStr.trim().split( /\s+/ ).join( ' ' ) ); // What: Rule List Array. Why: Netlify reads the rules line by line, first match first. How: This fetches the built rules and writes each line's fields one space apart.
+
+
+	expect( rulLisArr.indexOf( '/.well-known/* /index.html 404' ) ).toBeGreaterThanOrEqual( 0 );                                    // What: Rule Found Assertion. Why: Without the rule the folder would fall through to the app's page. How: This checks the built rules hold it.
+	expect( rulLisArr.indexOf( '/.well-known/* /index.html 404' ) ).toBeLessThan( rulLisArr.indexOf( '/* /index.html 200' ) ); // What: Rule Order Assertion. Why: Netlify uses the first rule that matches, so the catch-all has to come later. How: This compares their places.
 
 
 } );

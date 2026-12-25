@@ -3,8 +3,9 @@
 
 // #region Imports
 
-import { expect } from '@playwright/test'; // What: Expect. Why: Each check passes only when the grid arrives the way it should. How: This asserts on what each check reads, such as the grid's animation.
-import { test   } from '@playwright/test'; // What: Test. Why: Each check is its own test. How: This declares them.
+import { expect    } from '@playwright/test';     // What: Expect. Why: Each check passes only when the grid arrives the way it should. How: This asserts on what each check reads, such as the grid's animation.
+import { opePagFun } from '../support/states.ts'; // What: Open Page Function. Why: A page renders once its own code has loaded, which can be after the load event. How: This opens a page and waits until it has rendered.
+import { test      } from '@playwright/test';     // What: Test. Why: Each check is its own test. How: This declares them.
 
 // #endregion Imports
 
@@ -35,7 +36,7 @@ test( 'the count and the grid fade up as a new filter result arrives, but not on
 
 	await curPagObj.emulateMedia( { reducedMotion : 'no-preference' } ); // What: Motion Allowed Call. Why: The fade plays only when motion is allowed. How: This lifts any preference for this page.
 
-	await curPagObj.goto( '/work' ); // What: Work Page Navigation. Why: The filter lives on the Work page. How: This loads it.
+	await opePagFun( curPagObj, '/work' ); // What: Work Page Navigation. Why: The filter lives on the Work page. How: This loads it.
 
 
 	const couLocObj = curPagObj.locator( '[class*="filCouSpa"]' ); // What: Count Locator Object. Why: The checks read the project count's animation. How: This finds it by the class name Vite keeps inside its hashed module class.
@@ -66,7 +67,7 @@ test( 'a new filter result simply appears under reduced motion', async ( { page 
 
 	await curPagObj.emulateMedia( { reducedMotion : 'reduce' } ); // What: Reduced Motion Call. Why: The check is about the reduced-motion variant. How: This makes the page match prefers-reduced-motion: reduce.
 
-	await curPagObj.goto( '/work' ); // What: Work Page Navigation. Why: The filter lives on the Work page. How: This loads it.
+	await opePagFun( curPagObj, '/work' ); // What: Work Page Navigation. Why: The filter lives on the Work page. How: This loads it.
 
 	await curPagObj.getByRole( 'button', { exact : true, name : 'GSAP' } ).click(); // What: New Filter Click Call. Why: A different technology changes the result. How: This presses "GSAP", which only one project uses.
 
@@ -82,7 +83,7 @@ test( 'a new filter result simply appears under reduced motion', async ( { page 
 test( 'the chosen pill reads as pressed and the count stays in one status region', async ( { page : curPagObj } ) => { // What: Filter State Test. Why: A screen reader should hear which technology is chosen and the count each filter leaves, and a live region is heard only once it's already in the page. How: This opens Work, checks "All" reads as pressed and the count sits in a status region, chooses "GSAP", and checks the pressed state moved while the same region holds the new count.
 
 
-	await curPagObj.goto( '/work' ); // What: Work Page Navigation. Why: The filter lives on the Work page. How: This loads it.
+	await opePagFun( curPagObj, '/work' ); // What: Work Page Navigation. Why: The filter lives on the Work page. How: This loads it.
 
 
 	const filBarObj = curPagObj.locator( '[class*="filBarSec"]' ); // What: Filter Bar Object. Why: The checks read only the filter's own buttons and region. How: This finds the bar by the class name Vite keeps inside its hashed module class.
@@ -121,7 +122,7 @@ for ( const [ widNum, heiNum ] of [ [ 1440, 900 ], [ 390, 844 ] ] ) { // What: C
 
 		await curPagObj.emulateMedia( { reducedMotion : 'reduce' } ); // What: Reduced Motion Call. Why: Each link is measured where it lands, not partway through a smooth scroll. How: This makes the page match prefers-reduced-motion: reduce.
 
-		await curPagObj.goto( '/work' ); // What: Work Page Navigation. Why: The filter bar lives on the Work page. How: This loads it.
+		await opePagFun( curPagObj, '/work' ); // What: Work Page Navigation. Why: The filter bar lives on the Work page. How: This loads it.
 
 		await curPagObj.locator( 'footer a' ).last().focus(); // What: Footer Focus Call. Why: The walk runs backwards from below the cards. How: This focuses the footer's last link.
 

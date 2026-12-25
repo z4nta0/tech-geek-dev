@@ -63,6 +63,10 @@ const COD_WIN_STR = `const developer = {
 
 
 
+const PRO_SIZ_STR = '(max-width: 640px) calc(100vw - 40px), min(46vw, 665px)'; // What: Project Sizes String. Why: The browser picks a screenshot's copy before it lays the page out, so it has to be told how wide a card shows it. How: This gives the width at each screen width, as an image's sizes attribute reads it: the screen less the gutters on a phone, and 46% of the screen in two columns, up to 665px, measured in all three engines.
+
+
+
 // #region SER_CAR_ARR
 
 /**
@@ -799,6 +803,7 @@ function HomPagCom () : JSX.Element {
 								<ProCarCom
 									key={ proRecObj.ideStr }
 
+									imaSizStr={ PRO_SIZ_STR }
 									isaFeaBoo
 									proRecObj={ proRecObj }
 								/> // What: Project Card Component. Why: Each featured project shows as a card. How: This renders the record with the featured styling.

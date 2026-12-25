@@ -131,6 +131,8 @@ src/
   styles/                styles.css only: this site's layout values and its
                          own keyframe, loaded after the design package's
                          fonts.css, tokens.css, and base.css
+  utils/                 promise.ts and reload.ts, the app-agnostic helpers
+                         the page loader uses (added 2026-12-25)
 ```
 Outside `src/`: `public/` (the favicon set, the social preview card,
 `robots.txt`, the sitemap, and Netlify's `_redirects` and `_headers`),
@@ -683,6 +685,59 @@ audit.
   footer icons add it to their labels, from its `v0.7.1`.
 - **The reload test** also checks `history.scrollRestoration` reads `manual`,
   since Chromium and WebKit restore a reload on their own.
+
+## Page speed
+Started by the user 2026-12-25, from PageSpeed's phone report on Home, which
+scored 100 in its four main categories and 2 of 4 in Agentic Browsing.
+Following TechGeek.support's and TechGeek.cards' fixes, each measured with
+Lighthouse from a scratch folder against the build served with its
+`_redirects` and compression, on the `page-speed` branch:
+- **The script is split by page**: every page but Home loads its code as a
+  file of its own (`PAG_LOD_OBJ` in `app.tsx`, read through React's `use()`
+  on a promise `utils/promise.ts` tracks), and `main.tsx` waits for the first
+  page's code through a promise chain, not a top-level await, before
+  rendering. Home's script went from 98.8 KB to 92.6 KB compressed and its
+  stylesheet from 12.5 KB to 8.6 KB. A page whose file has gone reloads the
+  site once (`utils/reload.ts`), checked by
+  `tests/interaction/page-load.spec.ts`, and the tests open a split page
+  through `opePagFun` (`tests/support/states.ts`), which waits for the page
+  to render. Every suite passed unchanged, rendering baselines included.
+- **Raw pages**: the build writes `work.html`, `about.html`, and
+  `contact.html`, copies of the built page that preload their page's script
+  and stylesheet (`rawPagFun` and `modTagFun` in `vite.config.ts`), with a
+  rewrite rule for each ahead of the catch-all, checked by
+  `tests/seo/preloads.spec.ts`.
+- **Fonts are preloaded**, all four (`PRE_FON_ARR`): Lora's italic loads on
+  every first visit too, since the closed phone menu's tagline is in the
+  page, and preloading it showed no cost to the first paint (about 752ms
+  either way) while taking every font out of the dependency chain.
+- **Screenshot copies**: each project screenshot ships 440, 680, 1,000,
+  1,360, and 1,995px wide (`design/images/render.mts`), and the card offers
+  them by width under a `sizes` string each page measured in all three
+  engines (`PRO_SIZ_STR` in Home and Work). PageSpeed's test phone takes the
+  680px copy, and Lighthouse's image finding (about 275 KB locally) is gone
+  on Home and Work. The records name their screenshots instead of importing
+  them, so the config can read the project list. The same render refreshed
+  seven full copies from the captures taken 2026-12-06, which were newer
+  than the shipped ones. `tests/responsive/images.spec.ts` checks each kind
+  of screen picks the right copy, loading the screenshots one at a time,
+  since WebKit drops a lazy load scrolled out of view and Firefox refuses to
+  decode a lazy image that hasn't started loading.
+- **Also**: `_headers` lets browsers keep `/assets/` for a year, the build
+  and the dev server serve `llms.txt` written from the pages and the project
+  list, every `/.well-known/` address answers 404, scripts ship with source
+  maps, since the repository is public, and the project cards' "Live Site"
+  and "GitHub" links name their project in their hidden text, since
+  PageSpeed's "identical links have the same purpose" check found every
+  card's links sharing one name. The live page carries no script from
+  Netlify or Cloudflare (checked with a browser's user agent).
+- **Left as is**: the stylesheet still blocks the first paint, since the
+  security policy rules out inlining it; React and the router make up most of
+  the roughly 41 KB Lighthouse still lists as unused; HSTS leaves out
+  `preload` on purpose (see `public/_headers`); and Cross-Origin-Opener-Policy
+  and Trusted Types are informational suggestions the site has no need for,
+  since it opens no cross-origin windows it talks to and writes no HTML from
+  strings.
 
 ## Test suites
 Added 2026-10-12, adapted from the-bernie-bears'. Playwright suites live in

@@ -41,14 +41,14 @@ npm run typecheck  # TypeScript across src/, the configs, tests/, and the design
 ```bash
 npm test                    # every suite
 npm run test:accessibility  # axe-core plus scripted keyboard, naming, reflow, and motion checks
-npm run test:interaction    # page navigation, the phone menu, the contact form, the Ko-fi button, and every link and button's hover, press, and focus feedback
+npm run test:interaction    # page navigation, pages loading their own code, the phone menu, the contact form, the Ko-fi button, and every link and button's hover, press, and focus feedback
 npm run test:rendering      # full-page screenshots of each page state against approved baselines
-npm run test:responsive     # every page and the phone menu from 320 to 1,920px: no sideways scroll, spill, or overlap, and every paragraph within its measure
+npm run test:responsive     # every page and the phone menu from 320 to 1,920px: no sideways scroll, spill, or overlap, every paragraph within its measure, and each screen downloading the screenshot copy cut for it
 npm run test:security       # the _headers policy, a search of the build for secrets, npm audit, and no policy violations on any page of the production build
-npm run test:seo            # titles, descriptions, canonical links, robots, social tags, structured data, the preview card, icons, robots.txt, and the sitemap
+npm run test:seo            # titles, descriptions, canonical links, robots, social tags, structured data, the preview card, icons, robots.txt, the sitemap, llms.txt, and the files each page's raw HTML preloads
 ```
 
-Each suite runs in Chromium, Firefox, and WebKit against its own dev server on port 5194, or for the security suite a production build served on 5204, so a dev server already running on 5173 is left alone. Reports land in `tests/output/` (git-ignored); `npx playwright show-report tests/output/report` opens the HTML report. The rendering suite's approved screenshots live in `tests/rendering/baselines/` and match to the pixel, so after a change meant to alter how a page looks, review the diff in the report, then run `npm run test:rendering -- --update-snapshots` and commit the new baselines with the change. Chromium and WebKit capture with the faint background patterns hidden, since they draw them slightly differently from run to run; Firefox still checks them. The baselines were captured on Linux, and font rendering differs between systems, so on macOS or Windows refresh them locally before relying on the comparison. If a browser is missing, `npx playwright install chromium firefox webkit` installs all three.
+Each suite runs in Chromium, Firefox, and WebKit against its own dev server on port 5194, or for the security suite and the SEO suite's checks of what ships a production build served on 5204, so a dev server already running on 5173 is left alone. Reports land in `tests/output/` (git-ignored); `npx playwright show-report tests/output/report` opens the HTML report. The rendering suite's approved screenshots live in `tests/rendering/baselines/` and match to the pixel, so after a change meant to alter how a page looks, review the diff in the report, then run `npm run test:rendering -- --update-snapshots` and commit the new baselines with the change. Chromium and WebKit capture with the faint background patterns hidden, since they draw them slightly differently from run to run; Firefox still checks them. The baselines were captured on Linux, and font rendering differs between systems, so on macOS or Windows refresh them locally before relying on the comparison. If a browser is missing, `npx playwright install chromium firefox webkit` installs all three.
 
 ## Build
 
@@ -69,13 +69,13 @@ npm run icons        # copies the design package's favicon.svg into public/ and 
 npm run ko-fi        # captures design/ko-fi/cover.html and profile.html as the PNGs uploaded to TechGeek's Ko-fi page
 ```
 
-The originals in `design/images/originals/` are kept out of git, so a fresh checkout needs `npm run screenshots` (or the original files) before `npm run images` can run. To add a project, give it a record in `src/ui/projects.ts` and a row in `SIT_REC_ARR` in `design/images/capture.mts`, add its name to the project list in `IMA_REC_ARR` in `design/images/render.mts`, then run `npm run screenshots`. Apps cache a link's preview card for days, so a changed card should get a new file name (`og-image-3.png`), with every tag in `index.html` that points at it updated.
+The originals in `design/images/originals/` are kept out of git, so a fresh checkout needs `npm run screenshots` (or the original files) before `npm run images` can run. To add a project, give it a record in `src/ui/projects.ts`, naming its screenshot, and a row in `SIT_REC_ARR` in `design/images/capture.mts`, add its name to the project list in `IMA_REC_ARR` in `design/images/render.mts`, then run `npm run screenshots`. Apps cache a link's preview card for days, so a changed card should get a new file name (`og-image-3.png`), with every tag in `index.html` that points at it updated.
 
 ## Project structure
 
 ```
 src/
-├── assets/            The project screenshots
+├── assets/            The project screenshots, each in five widths
 ├── pages/
 │   ├── home/          Home page and its .module.css
 │   ├── work/          Work page, its .module.css, and edge-fade.ts (the filter row's scroll fades)
@@ -84,16 +84,17 @@ src/
 │   └── not-found/     The 404 page every unknown path shows, with its .module.css
 ├── ui/                What more than one page uses: the background pattern, the section header, the tag, the project card and the project list (projects.ts), plus page-links.ts, the pages the bar and footer link to
 ├── styles/            styles.css: this site's layout values and its own keyframe, loaded after the design package's stylesheets
+├── utils/             App-agnostic helpers: tracking a page's loading promise and reloading once when a page's file has gone
 ├── app.tsx            Root component and the route table
 └── main.tsx           Entry point
 public/                Files served at fixed addresses: the icons, the social card, robots.txt, sitemap.xml, and Netlify's _headers and _redirects
 tests/
 ├── accessibility/     axe-core scan and scripted checks
-├── interaction/       navigation, phone menu, contact form, and hover, press, and focus feedback checks
+├── interaction/       navigation, page loading, phone menu, contact form, and hover, press, and focus feedback checks
 ├── rendering/         screenshot comparisons, their baselines/, and the stylesheet that hides the background patterns
 ├── responsive/        layout checks across screen widths
 ├── security/          the headers policy, build secret, dependency audit, and browser policy checks
-├── seo/               head tags, structured data, preview card, icon, and crawler file checks
+├── seo/               head tags, structured data, preview card, icon, crawler file, llms.txt, and raw page preload checks
 ├── support/           shared helpers: the page states the suites visit, the feedback probe, and the headers reader
 └── playwright.config.ts
 
@@ -117,7 +118,13 @@ design/                Source artwork and the scripts that render it, not served
 
 Home, Work, About, and Contact are indexed, each with its own title, description, and canonical link, and the 404 page carries `noindex`. The structured data describes z4nta0 as a person and the site as theirs. `index.html` carries the home page's title and description, since link checkers and many crawlers read it without running the site's script; Work, About, and Contact set their own, and the 404 page its own title, and every page shares one social preview card, since link previews only ever read `index.html`.
 
+The build also writes `llms.txt`, a summary of the site and every project for AI assistants, from `src/ui/projects.ts`, and every address in `/.well-known/` answers 404, so tools looking for manifests there don't read the app's page as one.
+
 The contact form posts to Netlify Forms: a hidden copy of the form in `index.html` registers its fields, and Netlify emails each submission to the address set in its dashboard, with the visitor's email as the reply-to.
+
+## Page speed
+
+Every page but Home loads its code as a file of its own, and the build writes a copy of `index.html` for Work, About, and Contact that asks for that page's files early, with a rewrite rule for each ahead of the catch-all. The page preloads its fonts, browsers keep everything in `/assets/` for a year, since each file's name changes with its contents, and each project screenshot ships in five widths, so a phone downloads a small copy. Scripts ship with source maps, since the code is public.
 
 ## Support
 
