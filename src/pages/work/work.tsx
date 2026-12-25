@@ -46,6 +46,10 @@ import type { JSX } from 'react'; // What: JSX. Why: The component declares the 
 
 // #region Constants
 
+const PRO_SIZ_STR = '(max-width: 640px) calc(100vw - 40px), (max-width: 1040px) 46vw, min(30vw, 435px)'; // What: Project Sizes String. Why: The browser picks a screenshot's copy before it lays the page out, so it has to be told how wide a card shows it. How: This gives the width at each screen width, as an image's sizes attribute reads it: the screen less the gutters on a phone, 46% of the screen in two columns, and 30% in three, up to 435px, measured in all three engines, the two-column width running a little past 1,024px, since one engine still laid two out at 1,025px.
+
+
+
 // #region PRC_STE_ARR
 
 /**
@@ -443,6 +447,7 @@ function WorPagCom () : JSX.Element {
 									<ProCarCom
 										key={ proRecObj.ideStr }
 
+										imaSizStr={ PRO_SIZ_STR }
 										proRecObj={ proRecObj }
 									/> // What: Project Card Component. Why: Each project shows as a card. How: This renders the record in the plain card style, since the featured border only means something on Home, where a few projects are picked out.
 

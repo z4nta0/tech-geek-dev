@@ -28,6 +28,7 @@ import type { ProRecTyp } from './projects.ts'; // What: Project Record Type. Wh
  *
  * Sections:
  *  - Constants
+ *  - Helpers
  *  - Components
  *  - Exports
  *
@@ -42,13 +43,25 @@ import type { ProRecTyp } from './projects.ts'; // What: Project Record Type. Wh
 const SCR_HEI_NUM = 1122; // What: Screenshot Height Number. Why: The screenshot's img needs its intrinsic size so the card doesn't shift while it loads. How: This is the height every screenshot is written at, the project box in design/images/render.mts.
 const SCR_WID_NUM = 1995; // What: Screenshot Width Number. Why: The screenshot's img needs its intrinsic size so the card doesn't shift while it loads. How: This is the width every screenshot is written at, the project box in design/images/render.mts.
 
+
+
+const SCR_URL_OBJ = import.meta.glob< string >( '../assets/images/*-website*.webp', { eager : true, import : 'default' } ); // What: Screenshot URL Object. Why: Each screenshot ships as five copies, 440, 680, 1,000, 1,360, and 1,995px wide, so a phone downloads a small one. How: Vite fingerprints every copy at build time and this maps each file's path to its address.
+
 // #endregion Constants
+
+
+
+// #region Helpers
+
+const scrUrlFun = ( imaNamStr : string, copEndStr : string ) : string => SCR_URL_OBJ[ `../assets/images/${ imaNamStr }-website${ copEndStr }.webp` ]; // What: Screenshot URL Function. Why: A copy is found by its screenshot's name and its own ending. How: This reads the copy's address from the files Vite found.
+
+// #endregion Helpers
 
 
 
 // #region Components
 
-type PccProTyp = { isaFeaBoo? : boolean, proRecObj : ProRecTyp }; // What: Project-Card-Component Props Type. Why: A card shows one project and may be styled as featured. How: This types ProCarCom's props.
+type PccProTyp = { imaSizStr : string, isaFeaBoo? : boolean, proRecObj : ProRecTyp }; // What: Project-Card-Component Props Type. Why: A card shows one project at the width its page lays it out, and may be styled as featured. How: This types ProCarCom's props.
 
 // #region ProCarCom
 
@@ -56,7 +69,9 @@ type PccProTyp = { isaFeaBoo? : boolean, proRecObj : ProRecTyp }; // What: Proje
  * ProCarCom = Project Card Component
  *
  * @summary
- * Renders one project as an article: its screenshot, loaded lazily, with the
+ * Renders one project as an article: its screenshot, loaded lazily in the
+ * smallest of its copies that stays sharp at the width the page's sizes give
+ * it, with the
  * year badge and the hover overlay, whose live site and GitHub links appear
  * only when the record has those addresses and open in a new tab; then the
  * project's title, description, and a tag for each technology. A featured
@@ -64,6 +79,9 @@ type PccProTyp = { isaFeaBoo? : boolean, proRecObj : ProRecTyp }; // What: Proje
  *
  * @author z4nta0 <https://github.com/z4nta0>
  *
+ * @param props.imaSizStr - Image Sizes String: How wide the page shows the
+ *                          screenshot at each screen width, as an image's
+ *                          sizes attribute reads it.
  * @param props.isaFeaBoo - Is-A Featured Boolean: Whether the card takes the
  *                          featured styling, defaulting to false.
  * @param props.proRecObj - Project Record Object: {@link ProRecTyp}
@@ -72,12 +90,12 @@ type PccProTyp = { isaFeaBoo? : boolean, proRecObj : ProRecTyp }; // What: Proje
  *
  * @example
  * ```tsx
- * ProCarCom({ isaFeaBoo, proRecObj }) // => <ProCarCom />
+ * ProCarCom({ imaSizStr, isaFeaBoo, proRecObj }) // => <ProCarCom />
  * ```
  *
 */
 
-function ProCarCom ( { isaFeaBoo = false, proRecObj } : PccProTyp ) : JSX.Element {
+function ProCarCom ( { imaSizStr, isaFeaBoo = false, proRecObj } : PccProTyp ) : JSX.Element {
 
 
 	return (
@@ -94,11 +112,13 @@ function ProCarCom ( { isaFeaBoo = false, proRecObj } : PccProTyp ) : JSX.Elemen
 
 					height={ SCR_HEI_NUM } // What: Intrinsic Height. Why: The browser reserves the image's shape before it loads, so nothing below it moves. How: This passes the size every screenshot is written at.
 					loading='lazy'
-					src={ proRecObj.imaStr }
+					sizes={ imaSizStr }
+					src={ scrUrlFun( proRecObj.imaStr, '' ) } // What: Source. Why: A browser that reads no list of copies still needs the screenshot. How: This is the full copy's address.
+					srcSet={ `${ scrUrlFun( proRecObj.imaStr, '-small' ) } 440w, ${ scrUrlFun( proRecObj.imaStr, '-phone' ) } 680w, ${ scrUrlFun( proRecObj.imaStr, '-medium' ) } 1000w, ${ scrUrlFun( proRecObj.imaStr, '-large' ) } 1360w, ${ scrUrlFun( proRecObj.imaStr, '' ) } 1995w` } // What: Source Set. Why: Each screen should download the smallest copy that stays sharp on it. How: This lists the screenshot's five copies with their widths in pixels.
 					width={ SCR_WID_NUM } // What: Intrinsic Width. Why: The browser reserves the image's shape before it loads, so nothing below it moves. How: This passes the size every screenshot is written at.
 
 					alt={ proRecObj.titStr }
-				/>{ /* What: Project Screenshot Image Element. Why: A screenshot shows what the project looks like. How: This loads the record's screenshot lazily, named by the project's title. */ }
+				/>{ /* What: Project Screenshot Image Element. Why: A screenshot shows what the project looks like. How: This loads the record's screenshot lazily, in the copy its screen needs, named by the project's title. */ }
 
 
 
