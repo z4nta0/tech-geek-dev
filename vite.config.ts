@@ -6,11 +6,13 @@
 import reaPluFun from '@vitejs/plugin-react'; // What: React Plugin Function. Why: Vite needs the React plugin to compile JSX. How: This is called first in the plugins array.
 
 
-import { defineConfig } from 'vite';                 // What: Define Config. Why: Vite's config helper passes the config through with its types. How: This wraps VIT_CON_OBJ.
-import { PRO_REC_ARR  } from './src/ui/projects.ts'; // What: Project Record Array. Why: The site's summary for AI assistants lists every project. How: llmTexFun links each record.
-import { readFile     } from 'node:fs/promises';     // What: Read File. Why: The raw pages are copies of the built page, and their rules join the built _redirects. How: This reads both.
-import { resolve      } from 'node:path';            // What: Resolve. Why: The raw pages are written beside the built index.html. How: This joins the build folder with each file name.
-import { writeFile    } from 'node:fs/promises';     // What: Write File. Why: Each raw page, the rewrite rules, and the summary for AI assistants are files in the build. How: This writes them.
+import { defineConfig } from 'vite';                                  // What: Define Config. Why: Vite's config helper passes the config through with its types. How: This wraps VIT_CON_OBJ.
+import { POR_SIZ_STR  } from './src/pages/about/portrait-sources.ts'; // What: Portrait Sizes String. Why: About's raw page preloads the portrait, which has to pick the copy the page's image does. How: The portrait's preload row gives it as its sizes.
+import { PRO_REC_ARR  } from './src/ui/projects.ts';                  // What: Project Record Array. Why: The site's summary for AI assistants lists every project, and Work's raw page preloads the first one's screenshot. How: llmTexFun links each record, and the screenshot's preload row names the first.
+import { PRO_SIZ_STR  } from './src/pages/work/project-sizes.ts';     // What: Project Sizes String. Why: Work's raw page preloads the first screenshot, which has to pick the copy the page's image does. How: The screenshot's preload row gives it as its sizes.
+import { readFile     } from 'node:fs/promises';                      // What: Read File. Why: The raw pages are copies of the built page, and their rules join the built _redirects. How: This reads both.
+import { resolve      } from 'node:path';                             // What: Resolve. Why: The raw pages are written beside the built index.html. How: This joins the build folder with each file name.
+import { writeFile    } from 'node:fs/promises';                      // What: Write File. Why: Each raw page, the rewrite rules, and the summary for AI assistants are files in the build. How: This writes them.
 
 
 import type { Plugin } from 'vite'; // What: Plugin. Why: The config's own plugins are Vite plugins. How: This types their returns, which types their hooks.
@@ -30,8 +32,9 @@ import type { Rollup } from 'vite'; // What: Rollup. Why: The raw pages load the
  * and indentation stay out of what visitors download. The built page
  * preloads the fonts its first load uses, and the build writes a copy of
  * it for each page that loads its code as a file of its own, which asks for
- * that file early. The build and the dev server both serve llms.txt, the
- * site's summary for AI assistants. It also ships every asset as its own
+ * that file, and the page's largest first image, early. The build and the
+ * dev server both serve llms.txt, the site's summary for AI assistants. It
+ * also ships every asset as its own
  * file rather than inlining small ones, which the security policy would
  * refuse, with a source map beside each script, since the code is public,
  * and keeps the dev server's file watcher off folders that hold no app code,
@@ -57,6 +60,38 @@ const LIV_URL_STR = 'https://techgeek.dev/'; // What: Live URL String. Why: The 
 
 const PRE_FON_ARR : string[] = [ 'dm-mono-latin-400-normal', 'dm-mono-latin-500-normal', 'lora-latin-italic', 'syne-latin-normal' ]; // What: Preload Font Array. Why: Every page's first load fetches these four fonts, Lora's italic included, since the phone menu's tagline sits in the page while the menu is closed, and a font named only in the stylesheet starts loading a step late (measured 2026-12-25 with Lighthouse, which showed no cost to the first paint from preloading all four). How: The font preload plugin preloads the built files these names open.
 const RAW_PAG_ARR : string[] = [ 'about', 'contact', 'work' ];                                                                       // What: Raw Page Array. Why: Each page that loads its code as a file of its own gets a copy of the built page that asks for that file early. How: Each name is the page's address, its folder in src/pages, and its file there.
+
+
+type PreImaTyp = { sizStr : string, souArr : string[] }; // What: Preload Image Type. Why: A raw page preloads its largest first image as a choice of copies. How: This names the sizes its copies are picked by and its source files, each a path from the project root followed by its width descriptor.
+
+// #region PRE_IMA_OBJ
+
+/**
+ * PRE_IMA_OBJ = Preload Image Object
+ *
+ * @summary
+ * The image each raw page preloads, keyed by the page's address: the image
+ * PageSpeed's phone test found to be the page's largest paint, which a
+ * browser otherwise learns of only once the page's script has run. Each row
+ * offers the same copies and sizes as the image in the page, so the browser
+ * fetches one file for both: About's portrait, and on Work the first
+ * project's screenshot, the first card the page shows. A page with no row
+ * preloads no image.
+ *
+ * @author z4nta0 <https://github.com/z4nta0>
+ *
+*/
+
+const PRE_IMA_OBJ : Record< string, PreImaTyp[] > = { // What: Preload Image Object. Why: A page's largest first image should start loading from its raw HTML. How: This maps each such page's address to its preload rows.
+
+
+	'about' : [ { sizStr : POR_SIZ_STR, souArr : [ 'src/pages/about/self-portrait-small.webp 336w', 'src/pages/about/self-portrait-medium.webp 496w', 'src/pages/about/self-portrait.webp 727w' ] } ], // What: About Row. Why: The portrait is About's largest first image. How: This preloads it, offering its three copies under the portrait's own sizes.
+	'work'  : [ { sizStr : PRO_SIZ_STR, souArr : [ [ '-small', 440 ], [ '-phone', 680 ], [ '-medium', 1000 ], [ '-large', 1360 ], [ '', 1995 ] ].map( ( [ copEndStr, copWidNum ] ) => `src/assets/images/${ PRO_REC_ARR[ 0 ].imaStr }-website${ copEndStr }.webp ${ copWidNum }w` ) } ] // What: Work Row. Why: On a phone the first card's screenshot is Work's largest first image. How: This preloads the first project's screenshot, offering its five copies under the cards' sizes.
+
+
+};
+
+// #endregion PRE_IMA_OBJ
 
 // #endregion Constants
 
@@ -111,6 +146,69 @@ const fonPreFun = () : Plugin => ({ // What: Font Preload Function. Why: The tex
 });
 
 // #endregion fonPreFun
+
+
+
+// #region imaTagFun
+
+/**
+ * imaTagFun = Image Tag Function
+ *
+ * @summary
+ * Builds the tags that have a raw page fetch its largest first image while
+ * the app's script is still loading, from the page's rows in PRE_IMA_OBJ.
+ * Each source file is looked up in the bundle by its path in the project, so
+ * the tag names the built file's fingerprinted address. A row with one file
+ * preloads it by address, and a row with several offers them by width under
+ * the row's sizes, as the image in the page does. The build stops if a file
+ * a row names isn't in the bundle, so a renamed image can't quietly drop its
+ * preload.
+ *
+ * @author z4nta0 <https://github.com/z4nta0>
+ *
+ * @param bunOutObj - Bundle Output Object: The bundle the build wrote.
+ * @param pagKeyStr - Page Key String: The page's address, without its slash.
+ *
+ * @returns The preload tags, one per line, each followed by a line break, or
+ *          an empty string for a page with no rows.
+ *
+ * @example
+ * ```ts
+ * imaTagFun(bunOutObj, 'about') // => '<link rel=\'preload\' ...>\n'
+ * ```
+ *
+*/
+
+const imaTagFun = ( bunOutObj : Rollup.OutputBundle, pagKeyStr : string ) : string => ( PRE_IMA_OBJ[ pagKeyStr ] ?? [] ).map( ( preImaObj ) => { // What: Image Tag Function. Why: A slow phone shouldn't wait for the app's script before fetching the page's largest first image. How: This builds one preload tag per row of the page's preload rows.
+
+
+	const souUrlArr = preImaObj.souArr.map( ( souRowStr ) => { // What: Source URL Array. Why: The tag names built files, whose names carry hashes. How: This turns each source row into its built address, keeping its width descriptor.
+
+
+		const [ souPatStr, widDesStr ] = souRowStr.split( ' ' ); // What: Source Path String. Why: The file is found in the bundle by its path. How: This is the row's part before its space. // What: Width Descriptor String. Why: A copy offered by width keeps its width. How: This is the row's part after its space, undefined for a lone file.
+
+		const bunAssObj = Object.values( bunOutObj ).find( ( bunIteObj ) => bunIteObj.type === 'asset' && bunIteObj.originalFileNames.includes( souPatStr ) ); // What: Bundle Asset Object. Why: The built file's name carries a hash. How: This finds the asset built from the source file.
+
+
+		if ( !bunAssObj ) throw new Error( `The build should hold the image ${ souPatStr }, which the page ${ pagKeyStr } preloads.` ); // What: Missing Image Guard. Why: A renamed or removed image would quietly drop its preload. How: This stops the build, naming the file and the page.
+
+
+
+		return `/${ bunAssObj.fileName }${ widDesStr ? ` ${ widDesStr }` : '' }`; // What: Source URL Return. Why: The tag lists each copy as the page's image does. How: This returns the built address, with its width when it has one.
+
+
+	} );
+
+	const souAttStr = souUrlArr.length > 1 ? `href='${ souUrlArr[ souUrlArr.length - 1 ].split( ' ' )[ 0 ] }' imagesizes='${ preImaObj.sizStr }' imagesrcset='${ souUrlArr.join( ', ' ) }'` : `href='${ souUrlArr[ 0 ] }'`; // What: Source Attribute String. Why: Several copies are offered by width, and a lone file by its address. How: This writes the copies as a source set with the row's sizes, falling back to the largest copy, or the one file's address.
+
+
+
+	return `<link rel='preload' as='image' fetchpriority='high' ${ souAttStr }>\n`; // What: Tag Return. Why: The tag goes into the page's head. How: This builds the image preload, fetched at high priority as the image in the page is.
+
+
+} ).join( '' );
+
+// #endregion imaTagFun
 
 
 
@@ -343,10 +441,11 @@ const modTagFun = ( bunOutObj : Rollup.OutputBundle, modEndArr : string[] ) : st
  * file of its own a page of its own, and serves the site's summary for AI
  * assistants. On the dev server it answers llms.txt from llmTexFun. After a
  * production build it writes one copy of the built index.html per name in
- * RAW_PAG_ARR, which keeps Home's tags and adds modTagFun's for that page's
- * code, puts a rewrite rule for each of those addresses ahead of the site's
- * other rules in _redirects, so Netlify serves each one's own copy while
- * every other path still loads index.html, and writes llms.txt.
+ * RAW_PAG_ARR, which keeps Home's tags and adds imaTagFun's for that page's
+ * largest first image and modTagFun's for its code, puts a rewrite rule for
+ * each of those addresses ahead of the site's other rules in _redirects, so
+ * Netlify serves each one's own copy while every other path still loads
+ * index.html, and writes llms.txt.
  *
  * @author z4nta0 <https://github.com/z4nta0>
  *
@@ -391,7 +490,7 @@ const rawPagFun = () : Plugin => { // What: Raw Pages Function. Why: A browser c
 			const pagRulStr = RAW_PAG_ARR.map( ( rawPagStr ) => `/${ rawPagStr }    /${ rawPagStr }.html    200` ).join( '\n' ); // What: Page Rules String. Why: Each split-out page's address has to serve its own copy rather than index.html. How: This writes a rewrite rule per page.
 
 
-			await Promise.all( RAW_PAG_ARR.map( ( rawPagStr ) => writeFile( resolve( bunCurObj.outStr, `${ rawPagStr }.html` ), indHtmStr.replace( '</head>', `${ modTagFun( bunCurObj.bunOutObj, [ `/src/pages/${ rawPagStr }/${ rawPagStr }.tsx` ] ) }\n</head>` ) ) ) ); // What: Pages Write. Why: A split-out page's code would otherwise wait for the app's script. How: This writes each one a copy of the built page that fetches its files early.
+			await Promise.all( RAW_PAG_ARR.map( ( rawPagStr ) => writeFile( resolve( bunCurObj.outStr, `${ rawPagStr }.html` ), indHtmStr.replace( '</head>', `${ imaTagFun( bunCurObj.bunOutObj, rawPagStr ) }${ modTagFun( bunCurObj.bunOutObj, [ `/src/pages/${ rawPagStr }/${ rawPagStr }.tsx` ] ) }\n</head>` ) ) ) ); // What: Pages Write. Why: A split-out page's code and largest first image would otherwise wait for the app's script. How: This writes each one a copy of the built page that fetches its files and that image early.
 
 			await writeFile( resolve( bunCurObj.outStr, 'llms.txt' ), llmTexFun() );                                                                                                                                                                                                                      // What: AI Summary Write. Why: AI assistants look for llms.txt at the site's root. How: This writes the site's summary into the build.
 			await writeFile( redPatStr, `# What: Page Rules. Why: Each page that loads its code as a file of its own has a copy of the page that fetches that file early. How: These rewrite each one's address to its copy, ahead of the catch-all.\n${ pagRulStr }\n\n\n\n${ redTexStr }` ); // What: Redirects Write. Why: The pages' rules must come before the catch-all, which would otherwise answer their addresses. How: This writes them ahead of the existing rules.

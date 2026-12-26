@@ -3,12 +3,16 @@
 
 // #region Imports
 
-import cssModObj from './about.module.css';   // What: CSS Module Object. Why: The About page's own styles live in its own module. How: This maps each class name in about.module.css to its hashed module class.
-import selPorUrl from './self-portrait.webp'; // What: Self Portrait URL. Why: The hero shows z4nta0's portrait. How: Vite resolves this to the image's fingerprinted URL.
+import cssModObj from './about.module.css';          // What: CSS Module Object. Why: The About page's own styles live in its own module. How: This maps each class name in about.module.css to its hashed module class.
+import porMedUrl from './self-portrait-medium.webp'; // What: Portrait Medium URL. Why: A dense wide screen shows the portrait about 485 device pixels wide. How: Vite resolves this to the 496px copy's fingerprinted URL.
+import porSmaUrl from './self-portrait-small.webp';  // What: Portrait Small URL. Why: A phone and a wide screen of ordinary density show the portrait at most about 320 device pixels wide. How: Vite resolves this to the 336px copy's fingerprinted URL.
+import selPorUrl from './self-portrait.webp';        // What: Self Portrait URL. Why: The densest screens show the portrait up to about 727 device pixels wide. How: Vite resolves this to the full copy's fingerprinted URL.
 
 
 import { GeoBacCom    } from '../../ui/geo-bg.tsx';                    // What: Geometric Background Component. Why: Some sections, such as the hero, sit over faint patterns. How: This draws each section's pattern.
 import { Link         } from 'react-router';                           // What: Link. Why: The hero's button moves to the Contact page without a full page load. How: This renders it as a router link.
+import { POR_SIZ_STR  } from './portrait-sources.ts';                  // What: Portrait Sizes String. Why: The browser picks a copy by how wide the portrait shows. How: The portrait's image passes it as its sizes.
+import { porSouFun    } from './portrait-sources.ts';                  // What: Portrait Sources Function. Why: The portrait comes in three copies. How: The portrait's image lists them through it.
 import { SecHeaCom    } from '../../ui/section-header.tsx';            // What: Section Header Component. Why: Several of the page's sections, such as the timeline, open with a heading block. How: This renders each label, title, and subtitle.
 import { SHI_COU_NUM  } from '../../ui/projects.ts';                   // What: Shipped Count Number. Why: The hero's floating fact counts the projects shipped. How: This is the count taken from the project list.
 import { TagLabCom    } from '../../ui/tag.tsx';                       // What: Tag Label Component. Why: Each skill shows as a pill. How: This renders one tag per skill.
@@ -553,8 +557,11 @@ function AboPagCom () : JSX.Element {
 								<img
 									className={ cssModObj.porPhoIma }
 
+									fetchPriority='high' // What: Fetch Priority. Why: The portrait is the page's largest first paint on a phone, measured by PageSpeed. How: This asks the browser to fetch it ahead of other images, as the raw page's preload does.
 									height='963' // What: Intrinsic Height. Why: The browser reserves the portrait's shape before it loads, so nothing moves. How: This is the encoded portrait's height in pixels.
+									sizes={ POR_SIZ_STR }
 									src={ selPorUrl }
+									srcSet={ porSouFun( porSmaUrl, porMedUrl, selPorUrl ) } // What: Portrait Sources. Why: A phone shouldn't download the copy a dense wide screen needs. How: This offers the three copies by width, so the browser picks one that suits the screen.
 									width='727' // What: Intrinsic Width. Why: The browser reserves the portrait's shape before it loads, so nothing moves. How: This is the encoded portrait's width in pixels.
 
 									alt='Portrait of z4nta0'

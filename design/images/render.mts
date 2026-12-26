@@ -18,8 +18,8 @@ import { writeFileSync } from 'node:fs';          // What: Write File Sync. Why:
  * render.mts = Image Renderer
  *
  * @summary
- * Rebuilds the project screenshots, with their smaller copies for smaller
- * screens, and the About portrait from the originals
+ * Rebuilds the project screenshots and the About portrait, each with smaller
+ * copies for smaller screens, from the originals
  * in originals/, a folder kept out of git so the large source files never
  * bloat the repository again. Each image is scaled so it covers its box, which
  * is no more than three times the largest size the site shows it at, so it
@@ -50,12 +50,14 @@ type BoxRecTyp = { cutBoo : boolean, heiNum : number, quaNum : number, widNum : 
 const BOX_REC_OBJ : Record< string, BoxRecTyp > = { // What: Box Record Object. Why: Each kind of image is shown at a different largest size, and its file should be no more than three times that. How: This maps each kind to its box.
 
 
-	'portrait'       : { cutBoo : true, heiNum : 963,  quaNum : 0.93, widNum : 727  }, // What: Portrait Box. Why: The About portrait fills a frame up to about 242.5 by 321.3, measured in all three engines, which crops it the same way, and a photo's grain smooths away below 0.93 at 3x zoom (measured 2026-11-19, as TechGeek.support found for its copy). How: This cuts it to three times that, rounded down, centered, so no hidden pixels ship, and encodes it at 0.93.
-	'project'        : { cutBoo : true, heiNum : 1122, quaNum : 0.85, widNum : 1995 }, // What: Project Box. Why: A project screenshot fills a 16:9 frame up to about 665.0 by 374.1, measured in all three engines at Home's widest two-by-two grid, and its flat site artwork shows no difference from the original at 0.85 at 3x zoom. How: This cuts it to three times that, rounded down, centered, since covering the box alone came out a pixel wider than the size the cards declare, and encodes it at 0.85.
-	'project-large'  : { cutBoo : true, heiNum : 765,  quaNum : 0.85, widNum : 1360 }, // What: Project Large Box. Why: Home's widest card on a screen with two device pixels to a CSS pixel shows its screenshot about 1,320 device pixels wide, under the full copy. How: This cuts a 1,360px copy at the screenshots' quality.
-	'project-medium' : { cutBoo : true, heiNum : 563,  quaNum : 0.85, widNum : 1000 }, // What: Project Medium Box. Why: A card on a large screen of ordinary density, or a phone with three device pixels to a CSS pixel, shows its screenshot up to about 1,000 device pixels wide. How: This cuts a 1,000px copy at the screenshots' quality.
-	'project-phone'  : { cutBoo : true, heiNum : 383,  quaNum : 0.85, widNum : 680  }, // What: Project Phone Box. Why: PageSpeed's test phone shows a card's screenshot about 650 device pixels wide, measured in all three engines. How: This cuts a 680px copy at the screenshots' quality.
-	'project-small'  : { cutBoo : true, heiNum : 248,  quaNum : 0.85, widNum : 440  }  // What: Project Small Box. Why: Work's three columns show a screenshot at most about 434px wide on a screen of ordinary density. How: This cuts a 440px copy at the screenshots' quality.
+	'portrait'        : { cutBoo : true, heiNum : 963,  quaNum : 0.93, widNum : 727  }, // What: Portrait Box. Why: The About portrait fills a frame up to about 242.5 by 321.3, measured in all three engines, which crops it the same way, and a photo's grain smooths away below 0.93 at 3x zoom (measured 2026-11-19, as TechGeek.support found for its copy). How: This cuts it to three times that, rounded down, centered, so no hidden pixels ship, and encodes it at 0.93.
+	'portrait-medium' : { cutBoo : true, heiNum : 657,  quaNum : 0.93, widNum : 496  }, // What: Portrait Medium Box. Why: A wide screen with two device pixels to a CSS pixel shows the portrait about 485.04 device pixels wide, just past a 485px copy, which the browser would skip for the full one. How: This cuts a 496px copy at the portrait's quality.
+	'portrait-small'  : { cutBoo : true, heiNum : 445,  quaNum : 0.93, widNum : 336  }, // What: Portrait Small Box. Why: PageSpeed's test phone shows the portrait about 320.4 device pixels wide, just past a 320px copy, which the browser then skips for the next one up, and a wide screen of ordinary density about 243. How: This cuts a 336px copy at the portrait's quality.
+	'project'         : { cutBoo : true, heiNum : 1122, quaNum : 0.85, widNum : 1995 }, // What: Project Box. Why: A project screenshot fills a 16:9 frame up to about 665.0 by 374.1, measured in all three engines at Home's widest two-by-two grid, and its flat site artwork shows no difference from the original at 0.85 at 3x zoom. How: This cuts it to three times that, rounded down, centered, since covering the box alone came out a pixel wider than the size the cards declare, and encodes it at 0.85.
+	'project-large'   : { cutBoo : true, heiNum : 765,  quaNum : 0.85, widNum : 1360 }, // What: Project Large Box. Why: Home's widest card on a screen with two device pixels to a CSS pixel shows its screenshot about 1,320 device pixels wide, under the full copy. How: This cuts a 1,360px copy at the screenshots' quality.
+	'project-medium'  : { cutBoo : true, heiNum : 563,  quaNum : 0.85, widNum : 1000 }, // What: Project Medium Box. Why: A card on a large screen of ordinary density, or a phone with three device pixels to a CSS pixel, shows its screenshot up to about 1,000 device pixels wide. How: This cuts a 1,000px copy at the screenshots' quality.
+	'project-phone'   : { cutBoo : true, heiNum : 383,  quaNum : 0.85, widNum : 680  }, // What: Project Phone Box. Why: PageSpeed's test phone shows a card's screenshot about 650 device pixels wide, measured in all three engines. How: This cuts a 680px copy at the screenshots' quality.
+	'project-small'   : { cutBoo : true, heiNum : 248,  quaNum : 0.85, widNum : 440  }  // What: Project Small Box. Why: Work's three columns show a screenshot at most about 434px wide on a screen of ordinary density. How: This cuts a 440px copy at the screenshots' quality.
 
 
 };
@@ -77,7 +79,7 @@ const IMA_REC_ARR : ImaRecTyp[] = [ // What: Image Record Array. Why: The projec
 
 	}) ) ),
 
-	{ boxStr : 'portrait', outStr : 'src/pages/about/self-portrait.webp', souStr : 'self-portrait.jpg' } // What: Portrait Row. Why: The About page shows the portrait. How: This fits it to the portrait box.
+	...[ '', '-medium', '-small' ].map( ( copEndStr ) => ( { boxStr : `portrait${ copEndStr }`, outStr : `src/pages/about/self-portrait${ copEndStr }.webp`, souStr : 'self-portrait.jpg' } ) ) // What: Portrait Rows. Why: The About page shows the portrait, and a phone should download a smaller copy than a dense wide screen. How: This fits the full copy and its two smaller ones to their boxes.
 
 
 ];

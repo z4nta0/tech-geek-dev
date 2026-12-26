@@ -61,7 +61,7 @@ const scrUrlFun = ( imaNamStr : string, copEndStr : string ) : string => SCR_URL
 
 // #region Components
 
-type PccProTyp = { imaSizStr : string, isaFeaBoo? : boolean, proRecObj : ProRecTyp }; // What: Project-Card-Component Props Type. Why: A card shows one project at the width its page lays it out, and may be styled as featured. How: This types ProCarCom's props.
+type PccProTyp = { imaSizStr : string, isaEagBoo? : boolean, isaFeaBoo? : boolean, isaPriBoo? : boolean, proRecObj : ProRecTyp }; // What: Project-Card-Component Props Type. Why: A card shows one project at the width its page lays it out, may load its screenshot at once and at high priority, and may be styled as featured. How: This types ProCarCom's props.
 
 // #region ProCarCom
 
@@ -69,9 +69,9 @@ type PccProTyp = { imaSizStr : string, isaFeaBoo? : boolean, proRecObj : ProRecT
  * ProCarCom = Project Card Component
  *
  * @summary
- * Renders one project as an article: its screenshot, loaded lazily in the
- * smallest of its copies that stays sharp at the width the page's sizes give
- * it, with the
+ * Renders one project as an article: its screenshot, loaded lazily unless
+ * the page asks for it at once, in the smallest of its copies that stays
+ * sharp at the width the page's sizes give it, with the
  * year badge and the hover overlay, whose live site and GitHub links appear
  * only when the record has those addresses and open in a new tab; then the
  * project's title, description, and a tag for each technology. A featured
@@ -82,20 +82,26 @@ type PccProTyp = { imaSizStr : string, isaFeaBoo? : boolean, proRecObj : ProRecT
  * @param props.imaSizStr - Image Sizes String: How wide the page shows the
  *                          screenshot at each screen width, as an image's
  *                          sizes attribute reads it.
+ * @param props.isaEagBoo - Is-An Eager Boolean: Whether the screenshot loads
+ *                          at once rather than lazily, for a card on screen
+ *                          as its page opens, defaulting to false.
  * @param props.isaFeaBoo - Is-A Featured Boolean: Whether the card takes the
  *                          featured styling, defaulting to false.
+ * @param props.isaPriBoo - Is-A Priority Boolean: Whether the screenshot is
+ *                          fetched at high priority, for the page's largest
+ *                          first paint, defaulting to false.
  * @param props.proRecObj - Project Record Object: {@link ProRecTyp}
  *
  * @returns The card's article element.
  *
  * @example
  * ```tsx
- * ProCarCom({ imaSizStr, isaFeaBoo, proRecObj }) // => <ProCarCom />
+ * ProCarCom({ imaSizStr, isaEagBoo, isaFeaBoo, ... }) // => <ProCarCom />
  * ```
  *
 */
 
-function ProCarCom ( { imaSizStr, isaFeaBoo = false, proRecObj } : PccProTyp ) : JSX.Element {
+function ProCarCom ( { imaSizStr, isaEagBoo = false, isaFeaBoo = false, isaPriBoo = false, proRecObj } : PccProTyp ) : JSX.Element {
 
 
 	return (
@@ -110,15 +116,16 @@ function ProCarCom ( { imaSizStr, isaFeaBoo = false, proRecObj } : PccProTyp ) :
 				<img
 					className={ cssModObj.proScrIma }
 
+					fetchPriority={ isaPriBoo ? 'high' : 'auto' } // What: Fetch Priority. Why: The page's largest first paint should be fetched ahead of other images. How: This asks for high priority when the page marks the card, and leaves the browser's own choice otherwise.
 					height={ SCR_HEI_NUM } // What: Intrinsic Height. Why: The browser reserves the image's shape before it loads, so nothing below it moves. How: This passes the size every screenshot is written at.
-					loading='lazy'
+					loading={ isaEagBoo ? 'eager' : 'lazy' } // What: Loading. Why: A screenshot on screen as the page opens shouldn't wait to load, while the rest can wait until they're scrolled near. How: This loads it at once when the page marks the card, and lazily otherwise.
 					sizes={ imaSizStr }
 					src={ scrUrlFun( proRecObj.imaStr, '' ) } // What: Source. Why: A browser that reads no list of copies still needs the screenshot. How: This is the full copy's address.
 					srcSet={ `${ scrUrlFun( proRecObj.imaStr, '-small' ) } 440w, ${ scrUrlFun( proRecObj.imaStr, '-phone' ) } 680w, ${ scrUrlFun( proRecObj.imaStr, '-medium' ) } 1000w, ${ scrUrlFun( proRecObj.imaStr, '-large' ) } 1360w, ${ scrUrlFun( proRecObj.imaStr, '' ) } 1995w` } // What: Source Set. Why: Each screen should download the smallest copy that stays sharp on it. How: This lists the screenshot's five copies with their widths in pixels.
 					width={ SCR_WID_NUM } // What: Intrinsic Width. Why: The browser reserves the image's shape before it loads, so nothing below it moves. How: This passes the size every screenshot is written at.
 
 					alt={ proRecObj.titStr }
-				/>{ /* What: Project Screenshot Image Element. Why: A screenshot shows what the project looks like. How: This loads the record's screenshot lazily, in the copy its screen needs, named by the project's title. */ }
+				/>{ /* What: Project Screenshot Image Element. Why: A screenshot shows what the project looks like. How: This loads the record's screenshot, lazily unless the page asks for it at once, in the copy its screen needs, named by the project's title. */ }
 
 
 

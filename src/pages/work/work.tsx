@@ -9,6 +9,7 @@ import cssModObj from './work.module.css'; // What: CSS Module Object. Why: The 
 import { Fragment     } from 'react';                                  // What: Fragment. Why: Each process step and the arrow after it render as one keyed pair with no wrapper. How: This groups them under one key.
 import { GeoBacCom    } from '../../ui/geo-bg.tsx';                    // What: Geometric Background Component. Why: Some sections, such as the hero, sit over faint patterns. How: This draws each section's pattern.
 import { PRO_REC_ARR  } from '../../ui/projects.ts';                   // What: Project Record Array. Why: The page shows every project. How: This is the list it filters and renders.
+import { PRO_SIZ_STR  } from './project-sizes.ts';                     // What: Project Sizes String. Why: The browser picks a screenshot's copy by how wide a card shows it. How: Each card passes it to its screenshot as its sizes.
 import { ProCarCom    } from '../../ui/project-card.tsx';              // What: Project Card Component. Why: Each project shows as a card. How: This renders one card per project.
 import { SecHeaCom    } from '../../ui/section-header.tsx';            // What: Section Header Component. Why: The process section opens with a heading block. How: This renders its label, title, and subtitle.
 import { togFadFun    } from './edge-fade.ts';                         // What: Toggle Fade Function. Why: The filter row fades whichever edge still hides buttons. How: This sets the row's edge attributes from its scroll position.
@@ -45,10 +46,6 @@ import type { JSX } from 'react'; // What: JSX. Why: The component declares the 
 
 
 // #region Constants
-
-const PRO_SIZ_STR = '(max-width: 640px) calc(100vw - 40px), (max-width: 1040px) 46vw, min(30vw, 435px)'; // What: Project Sizes String. Why: The browser picks a screenshot's copy before it lays the page out, so it has to be told how wide a card shows it. How: This gives the width at each screen width, as an image's sizes attribute reads it: the screen less the gutters on a phone, 46% of the screen in two columns, and 30% in three, up to 435px, measured in all three engines, the two-column width running a little past 1,024px, since one engine still laid two out at 1,025px.
-
-
 
 // #region PRC_STE_ARR
 
@@ -441,13 +438,15 @@ function WorPagCom () : JSX.Element {
 							>{ /* What: Projects Grid Div Element. Why: The cards line up in columns, and each filter's result should arrive as a whole. How: This lays out one card per filtered project, keyed by the active tag so a new filter remounts it and replays its fade. */ }
 
 
-								{ filProArr.map( ( proRecObj ) => ( // What: Project Card Map Call. Why: Every filtered project gets a card. How: This renders one per record.
+								{ filProArr.map( ( proRecObj, proIndNum ) => ( // What: Project Card Map Call. Why: Every filtered project gets a card. How: This renders one per record, with its place in the list.
 
 
 									<ProCarCom
 										key={ proRecObj.ideStr }
 
 										imaSizStr={ PRO_SIZ_STR }
+										isaEagBoo={ proIndNum < 3 } // What: Is-An Eager Boolean. Why: The first row's screenshots are on screen as the page opens on a phone, a tablet, or a laptop, measured in all three engines, so waiting to load them lazily only delays them. How: This loads the first three at once and leaves the rest lazy.
+										isaPriBoo={ proIndNum === 0 } // What: Is-A Priority Boolean. Why: The first screenshot is the page's largest first paint on a phone, measured by PageSpeed. How: This fetches the first card's screenshot at high priority, as the raw page's preload does.
 										proRecObj={ proRecObj }
 									/> // What: Project Card Component. Why: Each project shows as a card. How: This renders the record in the plain card style, since the featured border only means something on Home, where a few projects are picked out.
 
