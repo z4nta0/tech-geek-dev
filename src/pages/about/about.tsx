@@ -151,26 +151,26 @@ const TIM_MIL_ARR = [ // What: Timeline Milestone Array. Why: The timeline shows
 
 	},
 
-	{ // What: Web App Developer Row. Why: This marks the first web app. How: This is the 2018 entry.
-
-
-		orgStr : 'Self',
-		titStr : 'Web App Developer',
-		yeaStr : '2018',
-
-		desStr : 'A personal web app that creates a todo list using randomly generated tasks with a Node.js, Express.js and MongoDB backend.'
-
-
-	},
-
-	{ // What: Full Stack Developer Row. Why: This marks the first website for someone else. How: This is the 2015 entry.
+	{ // What: Full Stack Developer Row. Why: This marks the first website with a backend. How: This is the 2018 entry.
 
 
 		orgStr : 'Freelance',
 		titStr : 'Full Stack Developer',
-		yeaStr : '2015',
+		yeaStr : '2018',
 
-		desStr : 'My first real website, built for a local church. Its simple social features taught me all about backend architecture using Apache, PHP, and MySQL.'
+		desStr : 'A website for a local church, whose simple social features taught me all about backend architecture using Apache, PHP, and MySQL.'
+
+
+	},
+
+	{ // What: Web App Developer Row. Why: This marks the first web app. How: This is the 2017 entry.
+
+
+		orgStr : 'Self',
+		titStr : 'Web App Developer',
+		yeaStr : '2017',
+
+		desStr : 'A personal web app that creates a todo list using randomly generated tasks with a Node.js, Express.js, and MongoDB backend.'
 
 
 	},
@@ -194,7 +194,7 @@ const TIM_MIL_ARR = [ // What: Timeline Milestone Array. Why: The timeline shows
 		titStr : 'Web Newbie',
 		yeaStr : '2013',
 
-		desStr : 'My first foray into coding, starting with developing websites using simple HTML and CSS.'
+		desStr : 'My first foray into coding, building websites with simple HTML, CSS, and JavaScript, starting with my own, Echoes Technical Services.'
 
 
 	},
