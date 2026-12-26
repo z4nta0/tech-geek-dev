@@ -957,10 +957,11 @@ The user's own sites use Cloudflare; the client sites don't.
   verification records, and that TLS 1.0 and 1.1 are refused.
 - **Netlify's DNS zone** was deleted 2026-10-16. Netlify still issues the
   site's own certificate, which Full (strict) requires, and renews it without
-  the zone. The current one runs to January 11, 2027, so check the project's
-  Domain management, HTTPS section after its renewal (about mid-December
-  2026). If renewal fails, set `@` and `www` to DNS only for a few minutes,
-  renew, and proxy them again.
+  the zone: it renewed on its own on 2026-12-12, checked 2026-12-25 against
+  the certificate Netlify serves. The current one runs to March 13, 2027, so
+  check the project's Domain management, HTTPS section after its next renewal
+  (about mid-February 2027). If renewal fails, set `@` and `www` to DNS only
+  for a few minutes, renew, and proxy them again.
 - **DNSSEC** (turned on with the user 2026-10-16, with techgeek.cards and
   easemylife.app): Cloudflare signs the zone, and its DS record (key tag
   2371, algorithm 13, digest type 2) is entered at name.com, with Max Sig
