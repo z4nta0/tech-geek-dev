@@ -50,9 +50,27 @@ Decided 2026-10-12 by the user, in the step 7 content review.
   records whose `cliBoo` is true), so they grow as
   projects are added, and always end in a plus, since older projects that
   are no longer online still count. The client sites are Hair Designs, The
-  Bernie Bears, Tony's Toppers, Seal and Shield, and Reese Roofing; Ease My
-  Life, TechGeek.support, TechGeek.cards, Come Hang, and Lake Pomme de Terre
-  Eats (added 2026-12-06) are z4nta0's own.
+  Bernie Bears, Tony's Toppers, Seal and Shield, Reese Roofing, and Heritage
+  Baptist Church of Bolivar, MO; Ease My Life, TechGeek.support,
+  TechGeek.cards, Come Hang, Lake Pomme de Terre Eats (added 2026-12-06), and
+  Echoes Technical Services are z4nta0's own.
+- **Archived projects** (added by the user 2026-12-25): two older sites shown
+  from their Internet Archive captures, their cards reading "Archived Site"
+  (`arcBoo`) and linking to the capture, with no GitHub link, since their
+  source is gone. Neither is featured on Home.
+  - **Echoes Technical Services** (2013), z4nta0's first website, a developer
+    portfolio and computer help service at s1lentechoes.com from summer 2013
+    to 2018. The archive holds it from October 11, 2015 to March 18, 2018, and
+    the card uses the last capture. Its banner photo and tint in that capture
+    point at the host's suspended page, so the capture script answers them
+    from their October 2017 captures.
+  - **Heritage Baptist Church of Bolivar, MO** (2018), a client site built for
+    family, with a PHP and MySQL backend for member accounts, a member chat,
+    and events members post and comment on. z4nta0 ran it from about August 4,
+    2018 to March 18, 2022, when others at the church took it over, so the
+    card uses the March 18, 2022 capture, not the live site. Its hero photo was
+    never archived, so the screenshot starts at the bar below it.
+  - **Tags**: both were Apache sites of plain HTML, CSS, and JavaScript.
 - **Reese Roofing is a mockup**, not a real business (see its own
   CLAUDE.md), so its project description says so.
 - **Skills**: Home's ticker lists TypeScript, React, Node.js, Next.js, and

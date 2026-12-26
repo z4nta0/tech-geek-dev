@@ -69,7 +69,7 @@ type ImaRecTyp = { boxStr : string, outStr : string, souStr : string }; // What:
 const IMA_REC_ARR : ImaRecTyp[] = [ // What: Image Record Array. Why: The project screenshots and the portrait are rebuilt from this one list. How: Each row names the original, where it's written, and which box it fits.
 
 
-	...[ 'come-hang', 'ease-my-life', 'hair-designs', 'pomme-deterre-eats', 'reese-roofing', 'seal-and-shield', 'tech-geek-cards', 'tech-geek-support', 'the-bernie-bears', 'tonys-toppers' ].flatMap( ( proNamStr ) => [ '', '-large', '-medium', '-phone', '-small' ].map( ( copEndStr ) => ({ // What: Project Screenshot Rows. Why: Every project card shows a screenshot of its site, and a smaller screen should download a smaller copy. How: This builds one row per project name and copy, the full copy and its four smaller ones.
+	...[ 'come-hang', 'ease-my-life', 'echoes-technical-services', 'hair-designs', 'heritage-baptist-church', 'pomme-deterre-eats', 'reese-roofing', 'seal-and-shield', 'tech-geek-cards', 'tech-geek-support', 'the-bernie-bears', 'tonys-toppers' ].flatMap( ( proNamStr ) => [ '', '-large', '-medium', '-phone', '-small' ].map( ( copEndStr ) => ({ // What: Project Screenshot Rows. Why: Every project card shows a screenshot of its site, and a smaller screen should download a smaller copy. How: This builds one row per project name and copy, the full copy and its four smaller ones.
 
 
 		boxStr : `project${ copEndStr }`,                                     // What: Box String. Why: Each copy has its own box. How: This names the project box with the copy's ending.
