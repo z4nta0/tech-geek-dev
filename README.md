@@ -62,14 +62,14 @@ npm run preview
 The project screenshots, the portrait, the social preview card, the icons, and the Ko-fi page's pictures are all rendered by scripts, so they can be rebuilt whenever something changes:
 
 ```bash
-npm run screenshots  # photographs each project's live site, then runs npm run images
+npm run screenshots  # photographs each project's live site (or its Internet Archive capture), then runs npm run images
 npm run images       # encodes the originals in design/images/originals/ as WebP where the site imports them
 npm run og-image     # captures design/og-image/card.html as public/og-image-3.png
 npm run icons        # copies the design package's favicon.svg into public/ and renders favicon.ico, the PNG icons, and the Apple touch icon from it
 npm run ko-fi        # captures design/ko-fi/cover.html and profile.html as the PNGs uploaded to TechGeek's Ko-fi page
 ```
 
-The originals in `design/images/originals/` are kept out of git, so a fresh checkout needs `npm run screenshots` (or the original files) before `npm run images` can run. To add a project, give it a record in `src/ui/projects.ts`, naming its screenshot, and a row in `SIT_REC_ARR` in `design/images/capture.mts`, add its name to the project list in `IMA_REC_ARR` in `design/images/render.mts`, then run `npm run screenshots`. Apps cache a link's preview card for days, so a changed card should get a new file name (`og-image-3.png`), with every tag in `index.html` that points at it updated.
+The originals in `design/images/originals/` are kept out of git, so a fresh checkout needs `npm run screenshots` (or the original files) before `npm run images` can run. To add a project, give it a record in `src/ui/projects.ts`, naming its screenshot, and a row in `SIT_REC_ARR` in `design/images/capture.mts`, add its name to the project list in `IMA_REC_ARR` in `design/images/render.mts`, then run `npm run screenshots`. To capture only some projects, name them: `node design/images/capture.mts come-hang && npm run images`. A site that's no longer online, or no longer the developer's work, is captured from its Internet Archive copy: its record sets `arcBoo`, so its card reads "Archived Site", and its capture row can answer a file the capture lost from another capture that still holds it (`subArr`) or start below a part that's missing (`topStr`). The script sends an archived page's Google Fonts to Google itself and tries a capture again when a font or image fails to load, since the archive sometimes refuses requests. Apps cache a link's preview card for days, so a changed card should get a new file name (`og-image-3.png`), with every tag in `index.html` that points at it updated.
 
 ## Project structure
 
