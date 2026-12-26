@@ -75,7 +75,7 @@ const SKI_GRO_ARR = [ // What: Skill Group Array. Why: The skills grid shows the
 
 
 		labStr : 'Frontend',
-		skiArr : [ 'React', 'TypeScript', 'JavaScript', 'Next.js', 'Vite', 'HTML', 'CSS / Sass', 'GreenSock', 'React Router' ]
+		skiArr : [ 'React', 'TypeScript', 'JavaScript', 'Next.js', 'Vite', 'HTML', 'CSS / Sass', 'GreenSock', 'React Router', 'PWAs' ]
 
 
 	},
@@ -84,7 +84,7 @@ const SKI_GRO_ARR = [ // What: Skill Group Array. Why: The skills grid shows the
 
 
 		labStr : 'Backend',
-		skiArr : [ 'Node.js', 'Express', 'REST APIs', 'PHP' ]
+		skiArr : [ 'Node.js', 'Express', 'REST APIs', 'PHP', 'Firebase' ]
 
 
 	},
@@ -93,7 +93,7 @@ const SKI_GRO_ARR = [ // What: Skill Group Array. Why: The skills grid shows the
 
 
 		labStr : 'Data',
-		skiArr : [ 'MongoDB', 'MySQL' ]
+		skiArr : [ 'MongoDB', 'MySQL', 'Firestore', 'Realtime Database', 'IndexedDB' ]
 
 
 	},
@@ -102,7 +102,7 @@ const SKI_GRO_ARR = [ // What: Skill Group Array. Why: The skills grid shows the
 
 
 		labStr : 'DevOps',
-		skiArr : [ 'Apache', 'Netlify', 'GitHub Actions' ]
+		skiArr : [ 'Apache', 'Netlify', 'Cloudflare', 'GitHub Actions' ]
 
 
 	}
