@@ -29,6 +29,7 @@
 type ProRecTyp = { // What: Project Record Type. Why: Every project record shares one shape. How: This names every field a project record carries.
 
 
+	arcBoo? : boolean,  // What: Archived Boolean. Why: A site no longer online, or no longer z4nta0's work, is shown as it was archived. How: This marks a project whose live link opens its Internet Archive capture.
 	cliBoo  : boolean,  // What: Client Boolean. Why: Home counts the client projects apart from z4nta0's own. How: This is true for a site built for a client.
 	desStr  : string,   // What: Description String. Why: The card says what the project is. How: This is a sentence shown under the title.
 	feaBoo? : boolean,  // What: Featured Boolean. Why: Home shows only featured projects. How: This marks a project as one of them.
@@ -59,6 +60,9 @@ type ProRecTyp = { // What: Project Record Type. Why: Every project record share
  * Every record shares the {@link ProRecTyp} shape, so its fields carry no
  * comments of their own:
  *
+ * - `arcBoo` (Boolean): Archived Boolean, true for a project whose live link
+ *   opens its Internet Archive capture.
+ *
  * - `cliBoo` (Boolean): Client Boolean, true for a site built for a client.
  *
  * - `desStr` (String): Description String, the sentence under the title.
@@ -71,7 +75,8 @@ type ProRecTyp = { // What: Project Record Type. Why: Every project record share
  *
  * - `imaStr` (String): Image String, the screenshot's name.
  *
- * - `livStr` (String): Live String, the live site's URL.
+ * - `livStr` (String): Live String, the live site's URL, or its archived
+ *   capture's.
  *
  * - `tagArr` (Array): Tag Array, the technologies the card lists.
  *
@@ -262,6 +267,40 @@ const PRO_REC_ARR : ProRecTyp[] = [ // What: Project Record Array. Why: Every pa
 		yeaNum : 2026,
 
 		desStr : 'A guide to the places to eat around Lake Pomme de Terre in southwest Missouri, with a search, town and kind filters, and a page for each place styled like the business itself.'
+
+
+	},
+
+	{ // What: Echoes Technical Services Project Record. Why: Echoes Technical Services, z4nta0's first website, is one of the projects the site showcases. How: This holds its card's text, archived link, screenshot, and tags.
+
+
+		arcBoo : true,
+		cliBoo : false,
+		ideStr : 'proj-11',
+		imaStr : 'echoes-technical-services',
+		livStr : 'https://web.archive.org/web/20180318192929/http://www.s1lentechoes.com/',
+		tagArr : [ 'HTML', 'CSS', 'JavaScript', 'Apache' ],
+		titStr : 'Echoes Technical Services',
+		yeaNum : 2013,
+
+		desStr : 'My first website, a developer portfolio and computer help service, live from 2013 to 2018.'
+
+
+	},
+
+	{ // What: Heritage Baptist Church Project Record. Why: The church's website is one of the projects the site showcases. How: This holds its card's text, archived link, screenshot, and tags.
+
+
+		arcBoo : true,
+		cliBoo : true,
+		ideStr : 'proj-12',
+		imaStr : 'heritage-baptist-church',
+		livStr : 'https://web.archive.org/web/20220318202926/https://www.theheritagebaptist.church/',
+		tagArr : [ 'HTML', 'CSS', 'JavaScript', 'PHP', 'MySQL', 'Apache' ],
+		titStr : 'Heritage Baptist Church of Bolivar, MO',
+		yeaNum : 2018,
+
+		desStr : 'A website for a local church, built for family, with member accounts, a member chat, and an events page, which I ran from August 2018 to March 2022.'
 
 
 	}

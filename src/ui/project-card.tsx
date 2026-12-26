@@ -69,13 +69,13 @@ type PccProTyp = { imaSizStr : string, isaEagBoo? : boolean, isaFeaBoo? : boolea
  * ProCarCom = Project Card Component
  *
  * @summary
- * Renders one project as an article: its screenshot, loaded lazily unless
- * the page asks for it at once, in the smallest of its copies that stays
- * sharp at the width the page's sizes give it, with the
- * year badge and the hover overlay, whose live site and GitHub links appear
- * only when the record has those addresses and open in a new tab; then the
- * project's title, description, and a tag for each technology. A featured
- * card adds the module's featured class.
+ * Renders one project as an article: its screenshot, loaded lazily unless the
+ * page asks for it at once, in the smallest of its copies that stays sharp at
+ * the width the page's sizes give it, with the year badge and the hover
+ * overlay, whose live site (or archived capture) and GitHub links appear only
+ * when the record has those addresses and open in a new tab; then the
+ * project's title, description, and a tag for each technology. A featured card
+ * adds the module's featured class.
  *
  * @author z4nta0 <https://github.com/z4nta0>
  *
@@ -144,7 +144,7 @@ function ProCarCom ( { imaSizStr, isaEagBoo = false, isaFeaBoo = false, isaPriBo
 								href={ proRecObj.livStr }
 								rel='noopener noreferrer'
 								target='_blank'
-							>{ /* What: Overlay Button Anchor Element. Why: A visitor can open the finished site. How: This links to the live site in a new tab, its visually hidden note naming the project, since every card has a link reading "Live Site", and telling screen reader users it opens a new tab. */ }
+							>{ /* What: Overlay Button Anchor Element. Why: A visitor can open the finished site. How: This links to the live site, or an archived project's capture, in a new tab, its visually hidden note naming the project, since every card has a link reading "Live Site" or "Archived Site", and telling screen reader users it opens a new tab. */ }
 
 
 								<svg
@@ -173,7 +173,7 @@ function ProCarCom ( { imaSizStr, isaEagBoo = false, isaFeaBoo = false, isaPriBo
 
 								</svg>
 
-								Live Site<span className={ cssModObj.visHidSpa }> of { proRecObj.titStr } (opens in a new tab)</span>
+								{ proRecObj.arcBoo ? 'Archived Site' : 'Live Site' }{ /* What: Live Link Label. Why: An archived project's link opens its capture rather than a live site. How: This reads "Archived Site" for an archived project and "Live Site" for the rest, its hidden note naming the Internet Archive for an archived one. */ }<span className={ cssModObj.visHidSpa }> of { proRecObj.titStr } { proRecObj.arcBoo ? '(opens the Internet Archive in a new tab)' : '(opens in a new tab)' }</span>
 
 
 							</a>
