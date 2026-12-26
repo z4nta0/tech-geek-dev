@@ -75,7 +75,7 @@ const SKI_GRO_ARR = [ // What: Skill Group Array. Why: The skills grid shows the
 
 
 		labStr : 'Frontend',
-		skiArr : [ 'React', 'TypeScript', 'Next.js', 'Vite', 'CSS / Sass', 'GreenSock', 'React Router' ]
+		skiArr : [ 'React', 'TypeScript', 'JavaScript', 'Next.js', 'Vite', 'HTML', 'CSS / Sass', 'GreenSock', 'React Router' ]
 
 
 	},
